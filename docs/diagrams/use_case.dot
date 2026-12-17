@@ -1,0 +1,21 @@
+digraph G {
+ graph [rankdir=LR, bgcolor="white", pad=.15, nodesep=.17, ranksep=.65, fontname="DejaVu Sans", fontsize=12]
+ node [fontname="DejaVu Sans", fontsize=11, color="#527579", style=filled, fillcolor="#EDF5F4"]
+ edge [fontname="DejaVu Sans", fontsize=10, color="#526C71", dir=none]
+ customer [shape=box, label="Khách hàng", fillcolor="#FFFFFF"]
+ cashier [shape=box,label="Thu ngân",fillcolor="#FFFFFF"]
+ gateway [shape=box,label="Cổng mock / Sandbox",fillcolor="#FFFFFF"]
+ subgraph cluster_module {label="Module 4 – Thanh toán"; color="#B5CCCB"; style=rounded
+  f1 [shape=ellipse,label="F01\nXem thông tin"]
+  f2 [shape=ellipse,label="F02\nChọn phương thức"]
+  f3 [shape=ellipse,label="F03\nTạo yêu cầu"]
+  f4 [shape=ellipse,label="F04\nXem / ghi nhận kết quả"]
+  f5 [shape=ellipse,label="F05\nTra cứu lịch sử"]
+  {rank=same;f1;f2;f3;f4;f5}
+ }
+ customer -> {f1 f2 f3 f4 f5}
+ f4 -> cashier
+ f5 -> cashier
+ f4 -> gateway
+ {rank=same;cashier;gateway}
+}

@@ -1,0 +1,15 @@
+digraph G {
+ graph [rankdir=TB,bgcolor="white",pad=.15,nodesep=.45,ranksep=.45,fontname="DejaVu Sans"]
+ node [shape=record,style=filled,color="#527579",fillcolor="#EDF5F4",fontname="DejaVu Sans",fontsize=11]
+ edge [fontname="DejaVu Sans",fontsize=10,color="#526C71",dir=none]
+ C [label="{Customer|CustomerID PK\lFullName\lPhone, Email\l}"]
+ R [label="{RentalOrder|RentalOrderID PK\lCustomerID FK\lVehicleInfo, TotalAmount\lOrderDate, OrderStatus\l}"]
+ M [label="{PaymentMethod|PaymentMethodID PK\lMethodName UK\lIsActive\l}"]
+ P [label="{Payment|PaymentID PK\lRentalOrderID FK\lPaymentMethodID FK\lAmount, PaymentDate\lProcessedAt, Status\lTransactionCode UK\l}"]
+ G [label="{PaymentGateway|PaymentID PK/FK\lMode, TmnCode, TxnRef UK\lCreateDate, ExpireDate, IpAddress\lGatewayTransactionNo\lResponseCode, TransactionStatus\l}"]
+ {rank=same; R; M}
+ C -> R [taillabel="1",headlabel="0..n",labeldistance=1.6]
+ R -> P [taillabel="1",headlabel="0..n",labeldistance=1.6]
+ M -> P [taillabel="1",headlabel="0..n",labeldistance=1.6]
+ P -> G [taillabel="1",headlabel="0..1",labeldistance=1.6]
+}

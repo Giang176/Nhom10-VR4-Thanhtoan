@@ -1,0 +1,29 @@
+digraph G {
+ graph [rankdir=TB, bgcolor="white", pad=.15, nodesep=.24, ranksep=.28, fontname="DejaVu Sans"]
+ node [shape=box, style="rounded,filled", fillcolor="#EDF5F4", color="#527579",fontname="DejaVu Sans",fontsize=11]
+ edge [fontname="DejaVu Sans",fontsize=10,color="#526C71"]
+ start [shape=circle,label="",width=.16,fillcolor="#355E60"]
+ choose [label="Khách chọn đơn, phương thức"]
+ check [shape=diamond,label="Đủ điều kiện?",fillcolor="#FFF4DD"]
+ stop [label="Từ chối / hiển thị lý do",fillcolor="#FBE8E8"]
+ create [label="Tạo Payment PENDING\nAmount = TotalAmount"]
+ method [shape=diamond,label="Phương thức?"]
+ cash [label="Tiền mặt\nThu ngân xác nhận"]
+ online [label="Chuyển khoản\nCổng mock / Sandbox"]
+ result [shape=diamond,label="Kết quả đã xác minh?"]
+ success [label="Payment SUCCESS\nOrder PAID",fillcolor="#DFEFE4"]
+ failure [label="Payment FAILED\nOrder WAITING_PAYMENT",fillcolor="#FBE8E8"]
+ remain [label="Giữ PENDING\nKhông yêu cầu mới",fillcolor="#FFF4DD"]
+ history [label="Xem lịch sử / kết quả"]
+ start->choose->check
+ check->stop[label="Không"]
+ check->create[label="Có"]
+ create->method
+ method->cash[label="Tiền mặt"]
+ method->online[label="Chuyển khoản"]
+ cash->result;online->result
+ result->success[label="Thành công"]
+ result->failure[label="Thất bại"]
+ result->remain[label="Chưa rõ"]
+ success->history;failure->history;remain->history
+}

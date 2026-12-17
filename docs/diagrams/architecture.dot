@@ -1,0 +1,18 @@
+digraph G {
+ graph [rankdir=LR,bgcolor="white",pad=.15,nodesep=.25,ranksep=.42,fontname="DejaVu Sans"]
+ node [shape=box,style="rounded,filled",color="#527579",fillcolor="#EDF5F4",fontname="DejaVu Sans",fontsize=11]
+ edge [fontname="DejaVu Sans",fontsize=9,color="#526C71"]
+ browser [label="Trình duyệt\nKhách / Thu ngân"]
+ server [label="HTTP + Session\nserver.py / auth.py"]
+ views [label="HTML / CSS\nviews.py / style.css"]
+ service [label="PaymentService\nservice.py"]
+ domain [label="Quy tắc\ndomain.py"]
+ adapter [label="VNPAY adapter\nvnpay.py"]
+ db [shape=cylinder,label="SQLite / PostgreSQL\ndb.py"]
+ browser -> server [label="HTTP"]
+ server -> views
+ server -> service
+ service -> domain
+ service -> adapter
+ service -> db
+}

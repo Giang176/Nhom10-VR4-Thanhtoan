@@ -1,0 +1,11 @@
+digraph G {
+ graph [rankdir=LR,bgcolor="white",pad=.15,nodesep=.45,ranksep=.55,fontname="DejaVu Sans"]
+ node [shape=box,style="rounded,filled",color="#527579",fontname="DejaVu Sans",fontsize=11]
+ edge [fontname="DejaVu Sans",fontsize=10,color="#526C71"]
+ pending [label="PENDING\nĐơn WAITING_PAYMENT",fillcolor="#FFF4DD"]
+ success [label="SUCCESS\nĐơn PAID",fillcolor="#DFEFE4"]
+ failed [label="FAILED\nĐơn WAITING_PAYMENT",fillcolor="#FBE8E8"]
+ pending -> success [label="Xác nhận thành công"]
+ pending -> failed [label="Xác nhận thất bại"]
+ pending -> pending [label="Chưa xác minh"]
+}
