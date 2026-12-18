@@ -50,7 +50,7 @@ class TestVnpayHTTP(unittest.TestCase):
         link=re.search(r'href="(/vnpay/mock/\d+)"',body)[1]
         self.assertIn("Mô phỏng VNPAY cục bộ",body)
         status,_,body=self.request(link,cookie=cookie)
-        self.assertIn("KHÔNG KẾT NỐI VNPAY",body)
+        self.assertIn("QR DEMO · KHÔNG CHUYỂN TIỀN THẬT",body)
         status,h,_=self.request(link,{"csrf":csrf,"decision":"FAILED"},cookie)
         self.assertEqual(status,303)
         status,_,body=self.request(h["Location"],cookie=cookie)

@@ -14,6 +14,7 @@ from .service import PaymentService
 from .auth import Sessions
 from .domain import BusinessError, require_role
 from . import views
+from .demo_qr import demo_qr_svg
 from .vnpay import GatewayConfig, parse_callback, ipn_reply, mock_callback, VN_TZ
 
 class Handler(BaseHTTPRequestHandler):
@@ -44,7 +45,7 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("Cache-Control","no-store")
         self.send_header("X-Content-Type-Options","nosniff")
         self.send_header("Referrer-Policy","no-referrer")
-        self.send_header("Content-Security-Policy","default-src 'none'; style-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'")
+        self.send_header("Content-Security-Policy","default-src 'none'; style-src 'self'; img-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'")
         if cookie:
             self.send_header("Set-Cookie",cookie)
         if location:
@@ -161,6 +162,15 @@ class Handler(BaseHTTPRequestHandler):
             if match:
                 order, latest = s.order(actor,self.positive(match[1]))
                 return self.reply(200,views.order_detail(actor,order,latest,s.methods(actor),s.gateway.mode))
+            match = re.fullmatch(r"/vnpay/mock/(\d+)/qr.svg",path)
+            if match:
+                require_role(actor,"customer")
+                if s.gateway.mode!="mock":
+                    raise BusinessError("QR mô phỏng chỉ dùng cục bộ.",404)
+                p=s.detail(actor,self.positive(match[1]))
+                if not self.gateway_link(p) or p["Mode"]!="mock":
+                    raise BusinessError("Giao dịch không còn khả dụng.",409)
+                return self.reply(200,demo_qr_svg(p),"image/svg+xml; charset=utf-8")
             match = re.fullmatch(r"/vnpay/mock/(\d+)",path)
             if match:
                 require_role(actor,"customer")

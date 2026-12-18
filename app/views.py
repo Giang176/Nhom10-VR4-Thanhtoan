@@ -1,5 +1,6 @@
 """HTML render phía server, escape toàn bộ dữ liệu động."""
 from html import escape
+from .demo_qr import transfer_reference
 
 def e(value):
     return escape(str(value if value is not None else "—"), quote=True)
@@ -72,7 +73,7 @@ def order_detail(actor, order, latest, methods, gateway_mode="mock"):
         details += '<p class="muted">Chưa có giao dịch.</p>'
     details += '</div>'
     if order["CanPay"] and methods:
-        radios = ''.join(f'<label class="method"><input type="radio" name="method_id" value="{m["PaymentMethodID"]}" required><span><strong>{e(m["MethodName"])}</strong><small>{"Thu ngân ghi nhận tiền mặt" if m["MethodName"]=="Tiền mặt" else "Thanh toán qua VNPAY Sandbox" if gateway_mode=="sandbox" else "Cổng mô phỏng VNPAY cục bộ, không phải Sandbox thật"}</small></span></label>' for m in methods)
+        radios = ''.join(f'<label class="method"><input type="radio" name="method_id" value="{m["PaymentMethodID"]}" required><span><strong>{e(m["MethodName"])}</strong><small>{"Thu ngân ghi nhận tiền mặt" if m["MethodName"]=="Tiền mặt" else "Thanh toán qua VNPAY Sandbox" if gateway_mode=="sandbox" else "Quét mã QR mô phỏng tại website, không phát sinh tiền thật"}</small></span></label>' for m in methods)
         payment = f'''<div class="panel"><h2>Phương thức thanh toán</h2><p class="muted">Chọn một phương thức khả dụng.</p>
         <form action="/orders/{order["RentalOrderID"]}/pay" method="post">{csrf(actor)}{radios}
         <div class="total row"><span>Tổng thanh toán</span><strong>{vnd(order["TotalAmount"])}</strong></div>
@@ -111,7 +112,7 @@ def payment_detail(actor, p, gateway_url=None):
     if p["Status"]=="PENDING" and p["Mode"]:
         result+='<p class="note">Đang chờ kết quả IPN đã xác minh. Không thể xác nhận thủ công hoặc thanh toán trùng.</p>'
         if gateway_url:
-            button="Mở VNPAY Sandbox" if p["Mode"]=="sandbox" else "Mở cổng mô phỏng"
+            button="Mở VNPAY Sandbox" if p["Mode"]=="sandbox" else "Hiển thị mã QR"
             result+=f'<p><a class="primary" href="{e(gateway_url)}">{e(button)} →</a></p>'
         if actor["role"]=="customer" and not gateway_url:
             result+='<p class="muted">Link đã hết hạn hoặc cấu hình không khớp. Hệ thống vẫn chờ xác nhận từ cổng; không tự tạo giao dịch mới.</p>'
@@ -166,16 +167,30 @@ def error_page(status, message, actor):
 
 
 def mock_gateway(actor, p):
-    return layout("Mô phỏng cổng trực tuyến",f'''<a class="back" href="/payments/{p["PaymentID"]}">← Về giao dịch</a>
-    <div class="panel receipt"><span class="eyebrow">DEMO CỤC BỘ · KHÔNG KẾT NỐI VNPAY</span>
-    <h1>Kiểm thử chuyển khoản</h1><p>Trang này chỉ tạo phản hồi có chữ ký thử nghiệm để kiểm thử nghiệp vụ. Không nhập dữ liệu thẻ, OTP hoặc chuyển tiền.</p>
-    <div class="amount">{vnd(p["Amount"])}</div><dl><dt>Đơn thuê</dt><dd>#{p["RentalOrderID"]:03}</dd>
-    <dt>Mã yêu cầu</dt><dd class="code">{e(p["TxnRef"])}</dd></dl>
-    <form class="actions" method="post" action="/vnpay/mock/{p["PaymentID"]}">{csrf(actor)}
-    <button class="primary" name="decision" value="SUCCESS">Mô phỏng thành công</button>
-    <button class="danger" name="decision" value="FAILED">Mô phỏng thất bại</button>
-    <button class="outline" name="decision" value="CANCEL">Hủy giao dịch mô phỏng</button>
-    </form></div>''',actor,"history")
+    return layout("Thanh toán QR mô phỏng",f'''<a class="back" href="/payments/{p["PaymentID"]}">← Về giao dịch</a>
+    {header("Thanh toán bằng QR","Quét mã để kiểm tra thông tin giao dịch thuê xe trong môi trường mô phỏng.")}
+    <div class="qr-checkout panel">
+      <section class="qr-visual">
+        <span class="qr-tag">QR DEMO · KHÔNG CHUYỂN TIỀN THẬT</span>
+        <img src="/vnpay/mock/{p["PaymentID"]}/qr.svg" width="320" height="320" alt="Mã QR thông tin chuyển khoản mô phỏng">
+        <p class="muted">Dùng camera hoặc ứng dụng quét QR để đọc thông tin đơn và số tiền.</p>
+      </section>
+      <section class="qr-details">
+        <span class="eyebrow">VEHICLE RENTAL · NHÓM 10</span>
+        <h2>Thông tin thanh toán</h2><div class="amount">{vnd(p["Amount"])}</div>
+        <dl><dt>Đơn thuê</dt><dd>#{p["RentalOrderID"]:03} · {e(p["VehicleInfo"])}</dd>
+        <dt>Đơn vị nhận</dt><dd>Vehicle Rental (mô phỏng)</dd>
+        <dt>Nội dung giao dịch</dt><dd class="code">{e(transfer_reference(p))}</dd>
+        <dt>Mã tham chiếu</dt><dd class="code">{e(p["TxnRef"])}</dd>
+        <dt>Trạng thái</dt><dd>{badge(p["Status"])}</dd></dl>
+        <p class="note">Mã QR chỉ chứa thông tin demo, không phải VietQR hoặc VNPAY QR thật. Không mở app ngân hàng để chuyển tiền. Sau khi kiểm tra QR, chọn kết quả mô phỏng để hệ thống xử lý.</p>
+        <form class="qr-actions" method="post" action="/vnpay/mock/{p["PaymentID"]}">{csrf(actor)}
+        <button class="primary full" name="decision" value="SUCCESS">Mô phỏng thanh toán thành công</button>
+        <button class="danger" name="decision" value="FAILED">Mô phỏng thất bại</button>
+        <button class="outline" name="decision" value="CANCEL">Hủy giao dịch</button>
+        </form>
+      </section>
+    </div>''',actor,"history")
 
 def gateway_return(actor,p,mode):
     label="VNPAY Sandbox" if mode=="sandbox" else "Cổng mô phỏng cục bộ"
