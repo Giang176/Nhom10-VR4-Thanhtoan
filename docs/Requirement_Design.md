@@ -1,10 +1,10 @@
 # Requirement & Design – Vehicle Rental · Module 4 – Thanh toán
 **Nhóm 10 · Công nghệ phần mềm · GV Vũ Thị Trà**  
-Phiên bản 0.2.1 – 17/12/2026 (trước tích hợp VietQR)
+Phiên bản 0.2.2 – 18/12/2026 (QR mô phỏng)
 
 ## 1. Phạm vi và thay đổi so với giữa kỳ
 
-Bản giữa kỳ xác định F01–F05, BR01–BR07, bốn bảng quan hệ và hai phương thức tiền mặt/chuyển khoản mô phỏng. Cuối kỳ giữ nguyên hai phương thức, bổ sung VNPAY PAY 2.1.0 Sandbox cho chuyển khoản trực tuyến qua ngân hàng/thẻ nội địa. Đăng nhập và cơ sở dữ liệu đơn thuê dùng dữ liệu mẫu nhằm vận hành độc lập. Không tích hợp tiền thật, tính giá thuê, đặt cọc, trả góp, thanh toán một phần, hoàn tiền, hóa đơn điện tử hay chức năng cho thuê xe ngoài mô-đun. Chế độ mock được ghi rõ là cục bộ, không phải giao dịch Sandbox thật.
+Bản giữa kỳ xác định F01–F05, BR01–BR07, bốn bảng quan hệ và hai phương thức tiền mặt/chuyển khoản mô phỏng. Cuối kỳ giữ nguyên hai phương thức, bổ sung QR mô phỏng cục bộ và giữ adapter VNPAY PAY 2.1.0 Sandbox tùy chọn. Đăng nhập và cơ sở dữ liệu đơn thuê dùng dữ liệu mẫu nhằm vận hành độc lập. Không tích hợp tiền thật, tính giá thuê, đặt cọc, trả góp, thanh toán một phần, hoàn tiền, hóa đơn điện tử hay chức năng cho thuê xe ngoài mô-đun. Chế độ mock được ghi rõ là cục bộ, không phải giao dịch Sandbox thật.
 
 | Tác nhân | Trách nhiệm |
 |---|---|
@@ -19,7 +19,7 @@ Bản giữa kỳ xác định F01–F05, BR01–BR07, bốn bảng quan hệ v�
 |---|---|---|---|
 | US01 | Khách muốn biết số tiền và tình trạng đơn thuê | F01 Xem thông tin | Hiển thị mã đơn, xe, thời gian, tổng tiền, OrderStatus, giao dịch gần nhất hoặc chưa có; không thấy đơn của người khác |
 | US02 | Khách muốn chọn cách thanh toán khả dụng | F02 Lựa chọn | Chỉ tiền mặt và chuyển khoản đang hoạt động; mỗi yêu cầu chọn đúng một; từ chối thiếu/sai mã hoặc phương thức bị tắt |
-| US03 | Khách muốn tạo thanh toán cho đơn hợp lệ | F03 Thực hiện | Kiểm tra chủ đơn, WAITING_PAYMENT, tiền dương, phương thức hoạt động, chưa PENDING/SUCCESS; tạo Payment PENDING với Amount lấy từ DB; chuyển khoản tạo thêm PaymentGateway, sinh URL VNPAY nếu cấu hình sandbox; có thể retry sau FAILED |
+| US03 | Khách muốn tạo thanh toán cho đơn hợp lệ | F03 Thực hiện | Kiểm tra chủ đơn, WAITING_PAYMENT, tiền dương, phương thức hoạt động, chưa PENDING/SUCCESS; tạo Payment PENDING với Amount lấy từ DB; chuyển khoản tạo thêm PaymentGateway, hiển thị QR demo nếu mock hoặc URL VNPAY nếu sandbox; có thể retry sau FAILED |
 | US04 | Khách muốn biết kết quả; thu ngân muốn ghi nhận tiền mặt | F04 Kết quả và trạng thái | Chi tiết mã, đơn, phương thức, tiền, ngày, ProcessedAt, trạng thái; tiền mặt do thu ngân; giao dịch trực tuyến mới chỉ qua IPN đúng chữ ký, mã, merchant, số tiền và kết quả xác định; Return URL chỉ đọc; SUCCESS và PAID cùng transaction; FAILED giữ WAITING_PAYMENT |
 | US05 | Khách muốn tra cứu mọi lần giao dịch của mình | F05 Lịch sử | Đúng chủ, gồm PENDING/SUCCESS/FAILED; lọc theo đơn hoặc trạng thái; sắp xếp ngày và ID giảm dần; giữ FAILED khi retry, không sửa dữ liệu |
 
@@ -48,8 +48,8 @@ flowchart TD
  C --> D[Tạo Payment PENDING]
  D --> E{Phương thức}
  E -- Tiền mặt --> F[Thu ngân xác nhận đã nhận tiền]
- E -- Chuyển khoản --> G[Tạo PaymentGateway và URL ký HMAC]
- G --> H[VNPAY Sandbox hoặc mock cục bộ]
+ E -- Chuyển khoản --> G[Tạo PaymentGateway; QR demo hoặc URL ký HMAC]
+ G --> H[VNPAY Sandbox hoặc trang QR mock cục bộ]
  H --> I[IPN: xác minh chữ ký, merchant, ref, amount]
  H --> R[Return URL chỉ đọc CSDL]
  I --> J{Kết quả xác định?}
@@ -181,7 +181,8 @@ UX_Payment_ActiveOrder: unique theo RentalOrderID khi Status IN ('PENDING','SUCC
 | /cashier | GET | Thu ngân xem giao dịch chờ |
 | /payments/{id}/confirm | POST | Thu ngân, CSRF, tiền mặt hoặc đóng FAILED chuyển khoản mô phỏng cũ |
 | /history?order_id=&status= | GET | Lọc đúng quyền, F05 |
-| /vnpay/mock/{id} | GET/POST | Khách đúng chủ, chỉ mode mock, POST CSRF, tạo callback ký thử nghiệm |
+| /vnpay/mock/{id} | GET/POST | Khách đúng chủ, chỉ mode mock; GET hiển thị QR và trạng thái, POST CSRF, tạo callback ký thử nghiệm |
+| /vnpay/mock/{id}/qr.svg | GET | Owner, PENDING, mode mock, giao dịch còn khả dụng; trả SVG mã QR |
 | /vnpay/ipn | GET | Chỉ mode sandbox, không session; xác minh callback, JSON RspCode/Message |
 | /vnpay/return | GET | Xác minh chữ ký, chỉ đọc, kiểm tra chủ nếu có session; không cập nhật DB |
 
@@ -204,9 +205,9 @@ Tài liệu tham chiếu chính thức: https://sandbox.vnpayment.vn/apis/docs/t
 | NFR05 | Xác thực kết quả cổng | HMAC, sai merchant, sai ref, sai amount, replay, Return URL read-only |
 | NFR06 | Tách môi trường, bảo mật demo | Không commit secret, mock không hoạt động khi sandbox, public HTTPS và secure cookie |
 
-Đã xác minh 67 test tự động offline trên SQLite, gồm 6 ca nghiệm thu HTTP mới. Giao diện phân nhóm yêu cầu chờ của thu ngân, nêu lý do không thể thanh toán và cho tải lại trạng thái tiền mặt. Chưa có minh chứng chạy Sandbox chính thức, PostgreSQL mới hoặc kiểm tra trực quan phiên bản 0.2.1; UAT trình duyệt chờ chạy trên máy nhóm. VietQR chưa tích hợp và không được tính là chức năng đạt.
+Đã xác minh 73 test Python offline: 67 test nền và 6 test QR. QR còn được giải mã độc lập từ SVG trả về HTTP, khớp payload. Giao diện tiền mặt và quy tắc giao dịch giữ nguyên. Chưa kiểm thử trình duyệt v0.2.2, PostgreSQL và Sandbox chính thức; QR demo không phải VietQR.
 
 
-## 9. Sơ đồ bổ sung và tích hợp VietQR
+## 9. QR mô phỏng và sơ đồ bổ sung
 
-Các hình UML, kiến trúc và ERD có trong docs/diagrams/ (PNG và mã Graphviz DOT). Word Requirement_Design_Nhom10.docx tổng hợp thiết kế cùng tiêu chí nghiệm thu. VietQR là phần bàn giao tiếp theo cho Xayyatiew Phoutsana; chi tiết điểm tích hợp tại HANDOFF_QR.md. Khi có code QR, cập nhật thiết kế trạng thái, cổng xác nhận, schema nếu thay đổi và test tương ứng trước nộp.
+Các hình UML, kiến trúc và ERD có tại docs/diagrams/. QR là dữ liệu text UTF-8/ASCII từ Payment và PaymentGateway: đơn vị nhận demo, mã đơn, amount (VND), nội dung và TxnRef. Không chứa số tài khoản, ngân hàng, URL chuyển tiền hoặc thông tin khách hàng. app/demo_qr.py sinh SVG bằng encoder MIT được giữ kèm giấy phép. QR chỉ hiển thị khi đúng chủ, PENDING, mode mock và liên kết còn hiệu lực. Quét QR không làm thay đổi trạng thái. POST có CSRF và callback mock đã ký mới ghi kết quả. Không đổi schema; đọc QR_DEMO.md để xem đặc tả và test.

@@ -1,0 +1,12 @@
+QR decode verification – v0.2.2, 18/12/2026
+HTTP GET /vnpay/mock/4/qr.svg: 200, image/svg+xml
+Decoded independently with libzbar; matches server payload exactly: PASS
+
+VEHICLE RENTAL - N10 | DEMO ONLY | NO REAL PAYMENT
+RECEIVER: VEHICLE RENTAL (DEMO)
+ORDER: 003
+AMOUNT: 200000 VND
+CONTENT: VR4 003 7A65C3050B2C
+REF: 91A549817D214560881C7A65C3050B2C
+
+Payload is plain text, no bank account, no money transfer.

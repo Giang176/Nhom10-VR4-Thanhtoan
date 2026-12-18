@@ -1,6 +1,6 @@
-# Kịch bản kiểm tra và báo cáo nhanh trước VietQR
+# Kịch bản kiểm tra và báo cáo nhanh – QR mô phỏng
 
-Bản v0.2.1. Dùng SQLite/dữ liệu mẫu và localhost, không chuyển tiền thật. Không chụp số tài khoản/khóa bí mật.
+Bản v0.2.2. Dùng SQLite/dữ liệu mẫu và localhost, không chuyển tiền thật. Không chụp số tài khoản/khóa bí mật.
 
 ## 1. Chuẩn bị
 
@@ -26,11 +26,11 @@ Nếu file demo_bao_cao.sqlite3 tồn tại thì dùng tên mới. Mở http://1
 
 ## 3. Chuyển khoản (Bình, #005, 180.000 đ)
 
-Bản trước QR giữ cổng mô phỏng cũ. Khi Sana hoàn thành, thay phần này bằng kịch bản QR đã nghiệm thu thực tế.
+Bản mới hiển thị QR mô phỏng; chỉ đọc bằng camera/ứng dụng quét QR thông thường, không có tài khoản nhận thật.
 
 1. Đăng nhập binh trong cửa sổ khách hàng → #005 Yamaha Janus, chọn Chuyển khoản, tạo yêu cầu.
-2. Mở cổng mô phỏng → Mô phỏng thất bại. Sau khi trở về, trạng thái FAILED, đơn chưa PAID.
-3. Quay lại #005, chọn Chuyển khoản, tạo giao dịch mới → Mở cổng mô phỏng → Mô phỏng thành công.
+2. Hiển thị mã QR → kiểm tra người nhận demo, 180.000đ, nội dung và ref. Quét bằng camera nếu có, chụp ảnh. Chọn Mô phỏng thất bại. Sau khi trở về, trạng thái FAILED, đơn chưa PAID.
+3. Quay lại #005, chọn Chuyển khoản, tạo giao dịch mới → Hiển thị mã QR → Mô phỏng thanh toán thành công.
 4. Truy cập lịch sử, lọc #005; phải thấy cả FAILED và SUCCESS. Không thực hiện giao dịch ngân hàng thật.
 5. #002 là dữ liệu PENDING mô phỏng kế thừa từ giữa kỳ; nếu cần, thu ngân có thể kết thúc FAILED theo yêu cầu, không thể đánh dấu SUCCESS thủ công.
 
@@ -50,7 +50,7 @@ Dừng server rồi dùng terminal thứ hai:
 python -m unittest discover -v
 ```
 
-Kết quả bản này: 67 test PASS đã thực thi offline; chạy lại và chụp kết quả của chính máy nhóm. File docs/test-results.txt là log nguyên bản phát triển.
+Kết quả bản này: 73 test PASS đã thực thi offline; chạy lại và chụp kết quả của chính máy nhóm. File docs/test-results.txt là log nguyên bản phát triển.
 
 Tùy chọn thu ảnh tự động: cài playwright, cài Chromium bằng `python -m playwright install chromium`, chạy `python scripts/capture_demo.py`. Script dùng CSDL tạm riêng và không cần mở server trước; đầu ra docs/evidence. Chỉ sử dụng minh chứng nếu thực thi thành công; chưa chạy được ở môi trường phát triển vì thiếu binary Chromium.
 
@@ -59,5 +59,5 @@ Tùy chọn thu ảnh tự động: cài playwright, cài Chromium bằng `pytho
 - Thanh toán thành công nghĩa là gì? Payment SUCCESS, Order PAID trong cùng transaction, không phải khi bấm tạo yêu cầu.
 - Tại sao ngăn thanh toán trùng? Khóa đơn và unique index chỉ cho tối đa một PENDING/SUCCESS.
 - Khi thất bại thì sao? Payment FAILED, đơn vẫn WAITING_PAYMENT, thử lại tạo dòng mới và giữ lịch sử cũ.
-- Ai xác nhận? Thu ngân xác nhận tiền mặt; chuyển khoản bản này qua callback có chữ ký mock (chưa có QR). Return URL chỉ đọc, không ghi kết quả.
-- Unit Test kiểm tra gì? Quy tắc thuần, độc lập DB. Integration test kiểm tra DB và service; HTTP test kiểm tra phân quyền, CSRF và luồng yêu cầu. PostgreSQL test giữ script riêng, chưa thực thi ở v0.2.1.
+- Ai xác nhận? Thu ngân xác nhận tiền mặt; chuyển khoản bản này qua callback có chữ ký mock; QR chỉ hiển thị thông tin. Return URL chỉ đọc, không ghi kết quả.
+- Unit Test kiểm tra gì? Quy tắc thuần, độc lập DB. Integration test kiểm tra DB và service; HTTP test kiểm tra phân quyền, CSRF và luồng yêu cầu. PostgreSQL test giữ script riêng, chưa thực thi ở v0.2.2.

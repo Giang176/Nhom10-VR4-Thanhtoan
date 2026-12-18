@@ -10,6 +10,8 @@ digraph G {
  adapter [label="VNPAY adapter\nvnpay.py"]
  db [shape=cylinder,label="SQLite / PostgreSQL\ndb.py"]
  browser -> server [label="HTTP"]
+ qr [label="QR demo\ndemo_qr.py"]
+ server -> qr
  server -> views
  server -> service
  service -> domain

@@ -2,12 +2,12 @@
 
 **Công nghệ phần mềm · GV Vũ Thị Trà**  
 Trường Đại học Sư phạm – Đại học Đà Nẵng, Khoa Toán – Tin  
-Phiên bản phát triển **v0.2.1 – 17/12/2026 (bản hoàn thiện trước VietQR)**
+Phiên bản phát triển **v0.2.2 – 18/12/2026 (QR mô phỏng cục bộ)**
 
 Hai phương thức của một mô-đun:
 
 - **Tiền mặt:** tạo PENDING, thu ngân xác nhận SUCCESS/FAILED.
-- **Chuyển khoản trực tuyến:** chọn ngân hàng/thẻ nội địa qua VNPAY Sandbox, cập nhật dựa trên IPN có chữ ký hợp lệ. Có chế độ **mock cục bộ** để diễn tập khi chưa có merchant, không phải VNPAY Sandbox thật.
+- **Chuyển khoản:** mặc định hiển thị QR mô phỏng chứa đơn vị nhận, mã đơn, số tiền và nội dung. Khách chọn kết quả mô phỏng, hệ thống xử lý callback có chữ ký thử nghiệm. VNPAY Sandbox vẫn là adapter tùy chọn, chưa nghiệm thu thực tế. QR demo không phải VietQR, không chuyển tiền bằng app ngân hàng.
 
 Một đơn thuê chỉ có tối đa một giao dịch PENDING hoặc SUCCESS tại một thời điểm. Không dùng để thanh toán tiền thật.
 
@@ -20,11 +20,11 @@ Một đơn thuê chỉ có tối đa một giao dịch PENDING hoặc SUCCESS t
 | Unit Test | tests/, [docs/Test_Plan.md](docs/Test_Plan.md), [docs/test-results.txt](docs/test-results.txt) |
 | Release Notes | [RELEASE_NOTES.md](RELEASE_NOTES.md), README.md |
 
-**Hướng dẫn demo nhanh:** [docs/QUICK_DEMO.md](docs/QUICK_DEMO.md). **Bàn giao cho Sana:** [docs/HANDOFF_QR.md](docs/HANDOFF_QR.md).
+**Hướng dẫn demo nhanh:** [docs/QUICK_DEMO.md](docs/QUICK_DEMO.md). **Thiết kế QR:** [docs/QR_DEMO.md](docs/QR_DEMO.md).
 
 ## 2. Chạy thử ngay (Windows, Python 3.10+)
 
-1. Dừng server cũ bằng Ctrl+C, giải nén v0.2.1 vào **thư mục riêng**, mở thư mục chứa README.md trong VS Code.
+1. Dừng server cũ bằng Ctrl+C, giải nén v0.2.2 vào **thư mục riêng**, mở thư mục chứa README.md trong VS Code.
 2. Bấm đúp RUN_DEMO.bat hoặc chạy PowerShell:
 
    ```powershell
@@ -50,8 +50,8 @@ Mật khẩu mock mặc định: **demo123** (tất cả đều là tài khoản
 
 - Đăng nhập an → đơn #003 → Tiền mặt → tạo yêu cầu (PENDING).
 - Mở cửa sổ ẩn danh khác, đăng nhập thungan → chọn giao dịch mới → xác nhận thành công (SUCCESS, PAID).
-- Đăng nhập binh → đơn #005 → Chuyển khoản → tạo PENDING → Mở cổng mô phỏng → chọn thất bại hoặc hủy. Kiểm tra FAILED và đơn vẫn WAITING_PAYMENT.
-- Trở lại đơn #005 → tạo lần mới → Mở cổng mô phỏng → chọn thành công. Kiểm tra SUCCESS và đơn PAID; lịch sử vẫn có FAILED.
+- Đăng nhập binh → đơn #005 → Chuyển khoản → tạo PENDING → Hiển thị mã QR → chọn thất bại hoặc hủy. Kiểm tra FAILED và đơn vẫn WAITING_PAYMENT.
+- Trở lại đơn #005 → tạo lần mới → Hiển thị mã QR → chọn thành công. Kiểm tra SUCCESS và đơn PAID; lịch sử vẫn có FAILED.
 - Đối với #002 PENDING từ dữ liệu giữa kỳ: thu ngân chỉ có thể kết thúc yêu cầu **mô phỏng cũ** là FAILED để khách tạo lần thanh toán mới qua VNPAY; không được đánh dấu thành công thủ công.
 
 ## 3. Kết nối VNPAY Sandbox chính thức (cần merchant + HTTPS)
@@ -94,7 +94,7 @@ $env:VR4_VNPAY_MODE = "mock"
 .\.venv\Scripts\python.exe -m app.server
 ```
 
-Không commit mật khẩu DB; tách database demo với database chạy Sandbox. Khi sử dụng sandbox và venv, nhập biến môi trường theo docs/VNPAY_SETUP.md, chạy python của venv. Xóa biến VR4_DATABASE_URL để quay về SQLite. Môi trường phát triển hiện chưa có server PostgreSQL trong môi trường phát triển, nên cần tái kiểm chứng trên máy nhóm.
+Không commit mật khẩu DB; tách database demo với database chạy Sandbox. Khi sử dụng sandbox và venv, nhập biến môi trường theo docs/VNPAY_SETUP.md, chạy python của venv. Xóa biến VR4_DATABASE_URL để quay về SQLite. Môi trường phát triển hiện không có server PostgreSQL, nên cần tái kiểm chứng trên máy nhóm.
 
 ## 5. Kiểm thử tự động
 
@@ -102,7 +102,7 @@ Không commit mật khẩu DB; tách database demo với database chạy Sandbox
 python -m unittest discover -v
 ```
 
-Hoặc bấm RUN_TESTS.bat. Kết quả phát triển hiện tại: **67/67 PASS** (61 test v0.2.0 + 6 test nghiệm thu HTTP mới). Các test dùng CSDL SQLite riêng, HTTP localhost và merchant giả để kiểm chứng logic; không truy cập VNPAY thật. Xem log trong docs/test-results.txt.
+Hoặc bấm RUN_TESTS.bat. Kết quả phát triển hiện tại: **73/73 PASS** (67 test v0.2.1 + 6 test QR mới). Các test dùng CSDL SQLite riêng, HTTP localhost và merchant giả để kiểm chứng logic; không truy cập VNPAY thật. Xem log trong docs/test-results.txt.
 
 ## 6. Trước khi nộp
 
@@ -112,6 +112,6 @@ Hoặc bấm RUN_TESTS.bat. Kết quả phát triển hiện tại: **67/67 PASS
 - Đưa repo lên GitHub (không commit data/, .env, .venv/, khóa merchant, mật khẩu).
 - Nhóm trưởng xác nhận quyền truy cập và nộp link tại https://forms.gle/8jHnU12tYgBpRQuFA trước giờ báo cáo ít nhất 24 giờ.
 
-Bản v0.2.1 chưa tích hợp VietQR. Sana tiếp tục phát triển QR theo docs/HANDOFF_QR.md. Sau khi ghép phải chạy lại toàn bộ test, cập nhật Requirement & Design, Release Notes và minh chứng. Chưa xác nhận đã push bản này hoặc nộp Google Forms.
+Bản v0.2.2 đã tích hợp QR mô phỏng, không yêu cầu tài khoản ngân hàng ảo/thật. Kiểm tra QR bằng camera/ứng dụng quét mã thông thường; trang QR không tự đánh dấu đã thanh toán. Chạy lại test và demo trình duyệt trên máy nhóm, chốt đóng góp thực tế. Bản v0.2.1 đã được push; v0.2.2 chưa xác nhận đã push hoặc nộp biểu mẫu.
 
 Hướng dẫn đưa code lên nhánh main: [docs/GITHUB_UPDATE.md](docs/GITHUB_UPDATE.md).

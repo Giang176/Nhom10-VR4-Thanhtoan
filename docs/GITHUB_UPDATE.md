@@ -1,33 +1,28 @@
-# Đưa mã nguồn lên GitHub – làm trực tiếp trên main
+# Cập nhật v0.2.2 lên GitHub – nhánh main
 
 Kho nhóm: https://github.com/Giang176/Nhom10-VR4-Thanhtoan
 
-## Nếu kho còn trống
+Bản v0.2.1 đã được nhóm push (6a32d30). Bản v0.2.2 bổ sung QR mô phỏng, không dùng tài khoản ngân hàng thật/ảo. Không tạo repo hoặc git init lại.
 
-Mở VS Code ở thư mục đã giải nén v0.2.1, chứa README.md và app/. Mở Terminal PowerShell, kiểm tra Python và chạy test trước. Sau đó:
+1. Chạy thử v0.2.2 trong thư mục giải nén riêng theo QUICK_DEMO.md.
+2. Mở terminal trong thư mục Git hiện tại; kiểm tra trạng thái và đồng bộ khi thư mục sạch.
 
 ```powershell
-git init
-git add .
 git status
-git commit -m "Hoan thien module thanh toan truoc VietQR"
-git branch -M main
-git remote add origin https://github.com/Giang176/Nhom10-VR4-Thanhtoan.git
-git push -u origin main
+git pull --ff-only origin main
+git log -5 --oneline
 ```
 
-Nếu Git yêu cầu định danh, cấu hình tên/email của tài khoản của chính mình. Không đưa mật khẩu, token, tài khoản ngân hàng, .env hay data/ lên repo công khai. Kiểm tra danh sách file trong git status trước commit.
-
-## Nếu kho đã có code
-
-Dùng thư mục repo đã clone, kiểm tra git status và đồng bộ git pull origin main khi thư mục sạch. Chỉ ghép phần sửa đổi cần thiết từ bản v0.2.1. Nếu Sana đã sửa code QR, giữ thay đổi QR và phối hợp ghép các file có chỉnh sửa chung, đặc biệt app/views.py; không chép đè toàn bộ repo.
+3. Sao lưu và ghép các tệp cập nhật từ v0.2.2 vào repo hiện tại. Nếu có commit mới sau 6a32d30, đối chiếu trước khi chép, không ghi đè thay đổi đồng đội. Giữ nguyên .git và dữ liệu cần lưu.
+4. Chạy lại kiểm thử, xem danh sách thay đổi và commit bằng thông tin tác giả thực tế.
 
 ```powershell
-git status
 python -m unittest discover -v
-git add .
-git commit -m "Cap nhat tai lieu va module thanh toan"
+git status
+git add app static tests docs scripts README.md RELEASE_NOTES.md
+git diff --cached --stat
+git commit -m "Tich hop QR mo phong va cap nhat tai lieu v0.2.2"
 git push origin main
 ```
 
-Khi push bị từ chối do main có commit mới, không force push; đồng bộ và giải quyết xung đột trước. Các bạn đều dùng main, báo nhau trước khi sửa cùng file. Sau khi tích hợp QR, chạy lại test, cập nhật tài liệu và ghi đúng đóng góp thực tế ở RELEASE_NOTES.md; kiểm tra repo ở chế độ đăng xuất trước khi gửi link cho cô.
+Không commit .env, dữ liệu cá nhân, thư mục data/, .venv/, mật khẩu hay khóa merchant. Nếu push bị từ chối do main có thay đổi, không force push; đồng bộ và giải quyết xung đột trước. Chốt đóng góp theo việc thực tế, kiểm tra repo công khai trước khi gửi link cho cô.

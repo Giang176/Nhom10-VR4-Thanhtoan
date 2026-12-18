@@ -73,15 +73,17 @@ def main():
                     bi.locator('input[value="2"][name="method_id"]').check()
                     bi.get_by_role("button",name="Tạo yêu cầu thanh toán").click()
                     expect(bi.locator('.receipt .badge.pending')).to_be_visible()
-                    bi.get_by_role("link",name="Mở cổng mô phỏng").click()
+                    bi.get_by_role("link",name="Hiển thị mã QR").click()
                 pay_transfer()
-                shot(bi,"08_transfer_mock","Cổng mô phỏng chuyển khoản (chưa có QR)")
+                expect(bi.locator(".qr-visual img")).to_be_visible()
+                assert bi.locator(".qr-visual img").evaluate("img => img.complete && img.naturalWidth > 0")
+                shot(bi,"08_transfer_mock","Trang QR mô phỏng chuyển khoản")
                 bi.get_by_role("button",name="Mô phỏng thất bại").click()
                 expect(bi.locator('.receipt .badge.failed')).to_be_visible()
                 shot(bi,"09_transfer_failed","Phản hồi cổng mô phỏng: FAILED")
                 bi.goto(base+"/orders/5")
                 pay_transfer()
-                bi.get_by_role("button",name="Mô phỏng thành công").click()
+                bi.get_by_role("button",name="Mô phỏng thanh toán thành công").click()
                 expect(bi.locator('.receipt .badge.success')).to_be_visible()
                 shot(bi,"10_transfer_success","Thử lại qua cổng mô phỏng: SUCCESS")
                 bi.goto(base+"/history?order_id=5")
@@ -101,7 +103,7 @@ def main():
                 for order in (3,5):
                     assert cx.one('SELECT "OrderStatus" FROM "RentalOrder" WHERE "RentalOrderID"=?',(order,))["OrderStatus"]=="PAID"
                 assert len(cx.all('SELECT * FROM "Payment" WHERE "RentalOrderID"=5'))==2
-            (out/"README.md").write_text("# Minh chứng chạy Chromium headless – localhost, dữ liệu mẫu\n\n"+"\n".join("- "+x for x in captures)+"\n\nĐã đối chiếu dữ liệu cuối: đơn 3 và 5 PAID, đơn 5 có hai lần giao dịch. Không phát sinh tiền thật; chưa kiểm tra QR, PostgreSQL hay VNPAY Sandbox thật.\n",encoding="utf-8")
+            (out/"README.md").write_text("# Minh chứng chạy Chromium headless – localhost, dữ liệu mẫu\n\n"+"\n".join("- "+x for x in captures)+"\n\nĐã đối chiếu dữ liệu cuối: đơn 3 và 5 PAID, đơn 5 có hai lần giao dịch. Không phát sinh tiền thật; không thử chuyển tiền thật, PostgreSQL hay VNPAY Sandbox thật.\n",encoding="utf-8")
         finally:
             srv.shutdown();srv.server_close();thread.join()
 if __name__=="__main__":

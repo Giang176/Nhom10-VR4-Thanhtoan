@@ -24,6 +24,6 @@ diagram('sequence_cash',['Khách hàng','HTTP + Service','CSDL','Thu ngân'],[
  (0,1,'GET làm mới trạng thái',False),(1,0,'SUCCESS / PAID',True)])
 diagram('sequence_transfer',['Khách hàng','HTTP + Service','Cổng mock','CSDL'],[
  (0,1,'POST tạo chuyển khoản',False),(1,3,'Tạo Payment PENDING + Gateway',False),
- (1,0,'Thông tin, liên kết cổng',True),(0,2,'Chọn kết quả mô phỏng',False),
+ (1,0,'Thông tin, liên kết QR',True),(0,2,'Xem QR, chọn kết quả demo',False),
  (2,1,'Callback có chữ ký thử nghiệm',False),(1,3,'Xác minh và cập nhật nguyên tử',False),
  (2,0,'Return URL',True),(0,1,'GET kết quả (chỉ đọc)',False)])

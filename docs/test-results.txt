@@ -1,61 +1,86 @@
-test_uat_cash_csrf_invalid (tests.test_cash_acceptance.CashAcceptance.test_uat_cash_csrf_invalid) ... 127.0.0.1 - - [17/Dec/2026 14:28:36] POST /login 303
-127.0.0.1 - - [17/Dec/2026 14:28:36] GET /orders 200
-127.0.0.1 - - [17/Dec/2026 14:28:36] POST /orders/3/pay 303
-127.0.0.1 - - [17/Dec/2026 14:28:36] POST /login 303
-127.0.0.1 - - [17/Dec/2026 14:28:36] GET /cashier 200
-127.0.0.1 - - [17/Dec/2026 14:28:36] POST /payments/4/confirm 403
-127.0.0.1 - - [17/Dec/2026 14:28:36] GET /payments/4 200
+test_uat_cash_csrf_invalid (tests.test_cash_acceptance.CashAcceptance.test_uat_cash_csrf_invalid) ... 127.0.0.1 - - [18/Dec/2026 08:46:47] POST /login 303
+127.0.0.1 - - [18/Dec/2026 08:46:47] GET /orders 200
+127.0.0.1 - - [18/Dec/2026 08:46:47] POST /orders/3/pay 303
+127.0.0.1 - - [18/Dec/2026 08:46:47] POST /login 303
+127.0.0.1 - - [18/Dec/2026 08:46:47] GET /cashier 200
+127.0.0.1 - - [18/Dec/2026 08:46:47] POST /payments/4/confirm 403
+127.0.0.1 - - [18/Dec/2026 08:46:47] GET /payments/4 200
 ok
-test_uat_cash_failed_retry (tests.test_cash_acceptance.CashAcceptance.test_uat_cash_failed_retry) ... 127.0.0.1 - - [17/Dec/2026 14:28:37] POST /login 303
-127.0.0.1 - - [17/Dec/2026 14:28:37] GET /orders 200
-127.0.0.1 - - [17/Dec/2026 14:28:37] POST /orders/3/pay 303
-127.0.0.1 - - [17/Dec/2026 14:28:37] POST /login 303
-127.0.0.1 - - [17/Dec/2026 14:28:37] GET /cashier 200
-127.0.0.1 - - [17/Dec/2026 14:28:37] POST /payments/4/confirm 303
-127.0.0.1 - - [17/Dec/2026 14:28:37] GET /payments/4 200
-127.0.0.1 - - [17/Dec/2026 14:28:37] POST /orders/3/pay 303
-127.0.0.1 - - [17/Dec/2026 14:28:37] GET /history 200
+test_uat_cash_failed_retry (tests.test_cash_acceptance.CashAcceptance.test_uat_cash_failed_retry) ... 127.0.0.1 - - [18/Dec/2026 08:46:48] POST /login 303
+127.0.0.1 - - [18/Dec/2026 08:46:48] GET /orders 200
+127.0.0.1 - - [18/Dec/2026 08:46:48] POST /orders/3/pay 303
+127.0.0.1 - - [18/Dec/2026 08:46:48] POST /login 303
+127.0.0.1 - - [18/Dec/2026 08:46:48] GET /cashier 200
+127.0.0.1 - - [18/Dec/2026 08:46:48] POST /payments/4/confirm 303
+127.0.0.1 - - [18/Dec/2026 08:46:48] GET /payments/4 200
+127.0.0.1 - - [18/Dec/2026 08:46:48] POST /orders/3/pay 303
+127.0.0.1 - - [18/Dec/2026 08:46:48] GET /history 200
 ok
-test_uat_cash_success_and_refresh (tests.test_cash_acceptance.CashAcceptance.test_uat_cash_success_and_refresh) ... 127.0.0.1 - - [17/Dec/2026 14:28:37] POST /login 303
-127.0.0.1 - - [17/Dec/2026 14:28:37] GET /orders 200
-127.0.0.1 - - [17/Dec/2026 14:28:37] POST /orders/3/pay 303
-127.0.0.1 - - [17/Dec/2026 14:28:37] GET /payments/4 200
-127.0.0.1 - - [17/Dec/2026 14:28:37] POST /login 303
-127.0.0.1 - - [17/Dec/2026 14:28:37] GET /cashier 200
-127.0.0.1 - - [17/Dec/2026 14:28:37] GET /cashier 200
-127.0.0.1 - - [17/Dec/2026 14:28:37] POST /payments/4/confirm 303
-127.0.0.1 - - [17/Dec/2026 14:28:37] GET /payments/4 200
-127.0.0.1 - - [17/Dec/2026 14:28:37] POST /payments/4/confirm 409
+test_uat_cash_success_and_refresh (tests.test_cash_acceptance.CashAcceptance.test_uat_cash_success_and_refresh) ... 127.0.0.1 - - [18/Dec/2026 08:46:48] POST /login 303
+127.0.0.1 - - [18/Dec/2026 08:46:48] GET /orders 200
+127.0.0.1 - - [18/Dec/2026 08:46:48] POST /orders/3/pay 303
+127.0.0.1 - - [18/Dec/2026 08:46:48] GET /payments/4 200
+127.0.0.1 - - [18/Dec/2026 08:46:48] POST /login 303
+127.0.0.1 - - [18/Dec/2026 08:46:48] GET /cashier 200
+127.0.0.1 - - [18/Dec/2026 08:46:48] GET /cashier 200
+127.0.0.1 - - [18/Dec/2026 08:46:48] POST /payments/4/confirm 303
+127.0.0.1 - - [18/Dec/2026 08:46:48] GET /payments/4 200
+127.0.0.1 - - [18/Dec/2026 08:46:48] POST /payments/4/confirm 409
 ok
-test_uat_cashier_queue_and_permission (tests.test_cash_acceptance.CashAcceptance.test_uat_cashier_queue_and_permission) ... 127.0.0.1 - - [17/Dec/2026 14:28:38] POST /login 303
-127.0.0.1 - - [17/Dec/2026 14:28:38] GET /orders 200
-127.0.0.1 - - [17/Dec/2026 14:28:38] POST /orders/3/pay 303
-127.0.0.1 - - [17/Dec/2026 14:28:38] POST /login 303
-127.0.0.1 - - [17/Dec/2026 14:28:38] GET /cashier 200
-127.0.0.1 - - [17/Dec/2026 14:28:38] GET /cashier 200
-127.0.0.1 - - [17/Dec/2026 14:28:38] POST /payments/4/confirm 403
-127.0.0.1 - - [17/Dec/2026 14:28:38] GET /cashier 403
+test_uat_cashier_queue_and_permission (tests.test_cash_acceptance.CashAcceptance.test_uat_cashier_queue_and_permission) ... 127.0.0.1 - - [18/Dec/2026 08:46:49] POST /login 303
+127.0.0.1 - - [18/Dec/2026 08:46:49] GET /orders 200
+127.0.0.1 - - [18/Dec/2026 08:46:49] POST /orders/3/pay 303
+127.0.0.1 - - [18/Dec/2026 08:46:49] POST /login 303
+127.0.0.1 - - [18/Dec/2026 08:46:49] GET /cashier 200
+127.0.0.1 - - [18/Dec/2026 08:46:49] GET /cashier 200
+127.0.0.1 - - [18/Dec/2026 08:46:49] POST /payments/4/confirm 403
+127.0.0.1 - - [18/Dec/2026 08:46:49] GET /cashier 403
 ok
-test_uat_disabled_order_reasons (tests.test_cash_acceptance.CashAcceptance.test_uat_disabled_order_reasons) ... 127.0.0.1 - - [17/Dec/2026 14:28:38] POST /login 303
-127.0.0.1 - - [17/Dec/2026 14:28:38] GET /orders 200
-127.0.0.1 - - [17/Dec/2026 14:28:38] GET /orders/1 200
-127.0.0.1 - - [17/Dec/2026 14:28:38] POST /orders/1/pay 409
-127.0.0.1 - - [17/Dec/2026 14:28:38] POST /login 303
-127.0.0.1 - - [17/Dec/2026 14:28:38] GET /orders 200
-127.0.0.1 - - [17/Dec/2026 14:28:38] GET /orders/4 200
-127.0.0.1 - - [17/Dec/2026 14:28:38] POST /orders/4/pay 409
-127.0.0.1 - - [17/Dec/2026 14:28:38] POST /orders/3/pay 303
-127.0.0.1 - - [17/Dec/2026 14:28:38] GET /orders/3 200
-127.0.0.1 - - [17/Dec/2026 14:28:38] POST /orders/3/pay 409
+test_uat_disabled_order_reasons (tests.test_cash_acceptance.CashAcceptance.test_uat_disabled_order_reasons) ... 127.0.0.1 - - [18/Dec/2026 08:46:49] POST /login 303
+127.0.0.1 - - [18/Dec/2026 08:46:49] GET /orders 200
+127.0.0.1 - - [18/Dec/2026 08:46:49] GET /orders/1 200
+127.0.0.1 - - [18/Dec/2026 08:46:49] POST /orders/1/pay 409
+127.0.0.1 - - [18/Dec/2026 08:46:49] POST /login 303
+127.0.0.1 - - [18/Dec/2026 08:46:49] GET /orders 200
+127.0.0.1 - - [18/Dec/2026 08:46:49] GET /orders/4 200
+127.0.0.1 - - [18/Dec/2026 08:46:49] POST /orders/4/pay 409
+127.0.0.1 - - [18/Dec/2026 08:46:49] POST /orders/3/pay 303
+127.0.0.1 - - [18/Dec/2026 08:46:49] GET /orders/3 200
+127.0.0.1 - - [18/Dec/2026 08:46:49] POST /orders/3/pay 409
 ok
-test_uat_history_scope_and_empty (tests.test_cash_acceptance.CashAcceptance.test_uat_history_scope_and_empty) ... 127.0.0.1 - - [17/Dec/2026 14:28:39] POST /login 303
-127.0.0.1 - - [17/Dec/2026 14:28:39] GET /orders 200
-127.0.0.1 - - [17/Dec/2026 14:28:39] GET /history 200
-127.0.0.1 - - [17/Dec/2026 14:28:39] POST /login 303
-127.0.0.1 - - [17/Dec/2026 14:28:39] GET /cashier 200
-127.0.0.1 - - [17/Dec/2026 14:28:39] GET /history 200
-127.0.0.1 - - [17/Dec/2026 14:28:39] GET /history 400
-127.0.0.1 - - [17/Dec/2026 14:28:39] GET /payments/2 404
+test_uat_history_scope_and_empty (tests.test_cash_acceptance.CashAcceptance.test_uat_history_scope_and_empty) ... 127.0.0.1 - - [18/Dec/2026 08:46:50] POST /login 303
+127.0.0.1 - - [18/Dec/2026 08:46:50] GET /orders 200
+127.0.0.1 - - [18/Dec/2026 08:46:50] GET /history 200
+127.0.0.1 - - [18/Dec/2026 08:46:50] POST /login 303
+127.0.0.1 - - [18/Dec/2026 08:46:50] GET /cashier 200
+127.0.0.1 - - [18/Dec/2026 08:46:50] GET /history 200
+127.0.0.1 - - [18/Dec/2026 08:46:50] GET /history 400
+127.0.0.1 - - [18/Dec/2026 08:46:50] GET /payments/2 404
+ok
+test_each_payment_has_different_qr (tests.test_demo_qr.TestDemoQR.test_each_payment_has_different_qr) ... ok
+test_payload_contains_order_amount_reference_no_bank_details (tests.test_demo_qr.TestDemoQR.test_payload_contains_order_amount_reference_no_bank_details) ... ok
+test_qr_refuses_sandbox_data (tests.test_demo_qr.TestDemoQR.test_qr_refuses_sandbox_data) ... ok
+test_svg_shape_and_quiet_zone (tests.test_demo_qr.TestDemoQR.test_svg_shape_and_quiet_zone) ... ok
+test_mock_qr_disabled_in_sandbox (tests.test_demo_qr.TestDemoQRHTTP.test_mock_qr_disabled_in_sandbox) ... 127.0.0.1 - - [18/Dec/2026 08:46:50] POST /login 303
+127.0.0.1 - - [18/Dec/2026 08:46:50] GET /orders 200
+127.0.0.1 - - [18/Dec/2026 08:46:50] POST /orders/3/pay 303
+127.0.0.1 - - [18/Dec/2026 08:46:50] GET /vnpay/mock/4/qr.svg 404
+ok
+test_qr_route_only_owner_pending_mock (tests.test_demo_qr.TestDemoQRHTTP.test_qr_route_only_owner_pending_mock) ... 127.0.0.1 - - [18/Dec/2026 08:46:51] POST /login 303
+127.0.0.1 - - [18/Dec/2026 08:46:51] GET /orders 200
+127.0.0.1 - - [18/Dec/2026 08:46:51] POST /orders/3/pay 303
+127.0.0.1 - - [18/Dec/2026 08:46:51] GET /payments/4 200
+127.0.0.1 - - [18/Dec/2026 08:46:51] GET /vnpay/mock/4 200
+127.0.0.1 - - [18/Dec/2026 08:46:51] GET /vnpay/mock/4/qr.svg 200
+127.0.0.1 - - [18/Dec/2026 08:46:51] GET /vnpay/mock/4/qr.svg 303
+127.0.0.1 - - [18/Dec/2026 08:46:51] POST /login 303
+127.0.0.1 - - [18/Dec/2026 08:46:51] GET /orders 200
+127.0.0.1 - - [18/Dec/2026 08:46:51] GET /vnpay/mock/4/qr.svg 404
+127.0.0.1 - - [18/Dec/2026 08:46:51] POST /login 303
+127.0.0.1 - - [18/Dec/2026 08:46:51] GET /cashier 200
+127.0.0.1 - - [18/Dec/2026 08:46:51] GET /vnpay/mock/4/qr.svg 403
+127.0.0.1 - - [18/Dec/2026 08:46:51] POST /vnpay/mock/4 303
+127.0.0.1 - - [18/Dec/2026 08:46:51] GET /vnpay/mock/4/qr.svg 409
 ok
 test_active_method (tests.test_domain.TestDomain.test_active_method) ... ok
 test_cashier_permission (tests.test_domain.TestDomain.test_cashier_permission) ... ok
@@ -69,34 +94,34 @@ test_terminal_payment (tests.test_domain.TestDomain.test_terminal_payment) ... o
 test_valid_confirmation (tests.test_domain.TestDomain.test_valid_confirmation) ... ok
 test_valid_order (tests.test_domain.TestDomain.test_valid_order) ... ok
 test_wrong_owner (tests.test_domain.TestDomain.test_wrong_owner) ... ok
-test_end_to_end (tests.test_http.TestHTTP.test_end_to_end) ... 127.0.0.1 - - [17/Dec/2026 14:28:39] POST /login 303
-127.0.0.1 - - [17/Dec/2026 14:28:39] GET /orders 200
-127.0.0.1 - - [17/Dec/2026 14:28:39] GET /orders/5 200
-127.0.0.1 - - [17/Dec/2026 14:28:39] POST /orders/5/pay 303
-127.0.0.1 - - [17/Dec/2026 14:28:39] GET /payments/4 200
-127.0.0.1 - - [17/Dec/2026 14:28:39] GET /payments/4 200
-127.0.0.1 - - [17/Dec/2026 14:28:39] POST /login 303
-127.0.0.1 - - [17/Dec/2026 14:28:39] GET /cashier 200
-127.0.0.1 - - [17/Dec/2026 14:28:39] GET /payments/4 200
-127.0.0.1 - - [17/Dec/2026 14:28:39] POST /payments/4/confirm 303
-127.0.0.1 - - [17/Dec/2026 14:28:39] GET /payments/4 200
-127.0.0.1 - - [17/Dec/2026 14:28:39] GET /payments/4 200
-127.0.0.1 - - [17/Dec/2026 14:28:39] GET /history 200
-127.0.0.1 - - [17/Dec/2026 14:28:39] POST /logout 303
-127.0.0.1 - - [17/Dec/2026 14:28:39] GET /orders 303
+test_end_to_end (tests.test_http.TestHTTP.test_end_to_end) ... 127.0.0.1 - - [18/Dec/2026 08:46:51] POST /login 303
+127.0.0.1 - - [18/Dec/2026 08:46:51] GET /orders 200
+127.0.0.1 - - [18/Dec/2026 08:46:51] GET /orders/5 200
+127.0.0.1 - - [18/Dec/2026 08:46:51] POST /orders/5/pay 303
+127.0.0.1 - - [18/Dec/2026 08:46:51] GET /payments/4 200
+127.0.0.1 - - [18/Dec/2026 08:46:51] GET /payments/4 200
+127.0.0.1 - - [18/Dec/2026 08:46:51] POST /login 303
+127.0.0.1 - - [18/Dec/2026 08:46:51] GET /cashier 200
+127.0.0.1 - - [18/Dec/2026 08:46:51] GET /payments/4 200
+127.0.0.1 - - [18/Dec/2026 08:46:51] POST /payments/4/confirm 303
+127.0.0.1 - - [18/Dec/2026 08:46:51] GET /payments/4 200
+127.0.0.1 - - [18/Dec/2026 08:46:51] GET /payments/4 200
+127.0.0.1 - - [18/Dec/2026 08:46:51] GET /history 200
+127.0.0.1 - - [18/Dec/2026 08:46:51] POST /logout 303
+127.0.0.1 - - [18/Dec/2026 08:46:51] GET /orders 303
 ok
-test_login_and_unauthorized (tests.test_http.TestHTTP.test_login_and_unauthorized) ... 127.0.0.1 - - [17/Dec/2026 14:28:39] GET /orders 303
-127.0.0.1 - - [17/Dec/2026 14:28:39] POST /login 401
-127.0.0.1 - - [17/Dec/2026 14:28:39] GET /login 200
+test_login_and_unauthorized (tests.test_http.TestHTTP.test_login_and_unauthorized) ... 127.0.0.1 - - [18/Dec/2026 08:46:51] GET /orders 303
+127.0.0.1 - - [18/Dec/2026 08:46:51] POST /login 401
+127.0.0.1 - - [18/Dec/2026 08:46:51] GET /login 200
 ok
-test_role_and_csrf (tests.test_http.TestHTTP.test_role_and_csrf) ... 127.0.0.1 - - [17/Dec/2026 14:28:39] POST /login 303
-127.0.0.1 - - [17/Dec/2026 14:28:39] GET /orders 200
-127.0.0.1 - - [17/Dec/2026 14:28:39] GET /orders/5 404
-127.0.0.1 - - [17/Dec/2026 14:28:39] GET /payments/2 404
-127.0.0.1 - - [17/Dec/2026 14:28:39] GET /cashier 403
-127.0.0.1 - - [17/Dec/2026 14:28:39] POST /orders/3/pay 403
-127.0.0.1 - - [17/Dec/2026 14:28:39] POST /payments/2/confirm 403
-127.0.0.1 - - [17/Dec/2026 14:28:39] POST /orders/3/pay 400
+test_role_and_csrf (tests.test_http.TestHTTP.test_role_and_csrf) ... 127.0.0.1 - - [18/Dec/2026 08:46:51] POST /login 303
+127.0.0.1 - - [18/Dec/2026 08:46:51] GET /orders 200
+127.0.0.1 - - [18/Dec/2026 08:46:51] GET /orders/5 404
+127.0.0.1 - - [18/Dec/2026 08:46:51] GET /payments/2 404
+127.0.0.1 - - [18/Dec/2026 08:46:51] GET /cashier 403
+127.0.0.1 - - [18/Dec/2026 08:46:51] POST /orders/3/pay 403
+127.0.0.1 - - [18/Dec/2026 08:46:51] POST /payments/2/confirm 403
+127.0.0.1 - - [18/Dec/2026 08:46:51] POST /orders/3/pay 400
 ok
 test_tc01_null_customer_name (tests.test_midterm_constraints.TestMidtermConstraints.test_tc01_null_customer_name) ... ok
 test_tc02_zero_total_amount (tests.test_midterm_constraints.TestMidtermConstraints.test_tc02_zero_total_amount) ... ok
@@ -142,36 +167,36 @@ test_legacy_transfer_cannot_be_marked_success (tests.test_vnpay.TestVnpayService
 test_migration_keeps_old_rows (tests.test_vnpay.TestVnpayService.test_migration_keeps_old_rows) ... ok
 test_old_mock_cannot_confirm_sandbox (tests.test_vnpay.TestVnpayService.test_old_mock_cannot_confirm_sandbox) ... ok
 test_transaction_rolls_back_if_metadata_fails (tests.test_vnpay.TestVnpayService.test_transaction_rolls_back_if_metadata_fails) ... ok
-test_mock_online_customer_flow (tests.test_vnpay_http.TestVnpayHTTP.test_mock_online_customer_flow) ... 127.0.0.1 - - [17/Dec/2026 14:28:39] POST /login 303
-127.0.0.1 - - [17/Dec/2026 14:28:39] GET /orders 200
-127.0.0.1 - - [17/Dec/2026 14:28:39] POST /orders/3/pay 303
-127.0.0.1 - - [17/Dec/2026 14:28:39] GET /payments/4 200
-127.0.0.1 - - [17/Dec/2026 14:28:39] GET /vnpay/mock/4 200
-127.0.0.1 - - [17/Dec/2026 14:28:39] POST /vnpay/mock/4 303
-127.0.0.1 - - [17/Dec/2026 14:28:39] GET /vnpay/return 200
-127.0.0.1 - - [17/Dec/2026 14:28:39] POST /orders/3/pay 303
-127.0.0.1 - - [17/Dec/2026 14:28:39] GET /payments/5 200
-127.0.0.1 - - [17/Dec/2026 14:28:39] POST /vnpay/mock/5 303
-127.0.0.1 - - [17/Dec/2026 14:28:39] GET /vnpay/return 200
-127.0.0.1 - - [17/Dec/2026 14:28:39] GET /payments/5 200
-127.0.0.1 - - [17/Dec/2026 14:28:39] GET /vnpay/ipn 200
+test_mock_online_customer_flow (tests.test_vnpay_http.TestVnpayHTTP.test_mock_online_customer_flow) ... 127.0.0.1 - - [18/Dec/2026 08:46:52] POST /login 303
+127.0.0.1 - - [18/Dec/2026 08:46:52] GET /orders 200
+127.0.0.1 - - [18/Dec/2026 08:46:52] POST /orders/3/pay 303
+127.0.0.1 - - [18/Dec/2026 08:46:52] GET /payments/4 200
+127.0.0.1 - - [18/Dec/2026 08:46:52] GET /vnpay/mock/4 200
+127.0.0.1 - - [18/Dec/2026 08:46:52] POST /vnpay/mock/4 303
+127.0.0.1 - - [18/Dec/2026 08:46:52] GET /vnpay/return 200
+127.0.0.1 - - [18/Dec/2026 08:46:52] POST /orders/3/pay 303
+127.0.0.1 - - [18/Dec/2026 08:46:52] GET /payments/5 200
+127.0.0.1 - - [18/Dec/2026 08:46:52] POST /vnpay/mock/5 303
+127.0.0.1 - - [18/Dec/2026 08:46:52] GET /vnpay/return 200
+127.0.0.1 - - [18/Dec/2026 08:46:52] GET /payments/5 200
+127.0.0.1 - - [18/Dec/2026 08:46:52] GET /vnpay/ipn 200
 ok
-test_sandbox_signed_links_and_ipn (tests.test_vnpay_http.TestVnpayHTTP.test_sandbox_signed_links_and_ipn) ... 127.0.0.1 - - [17/Dec/2026 14:28:40] POST /login 303
-127.0.0.1 - - [17/Dec/2026 14:28:40] GET /orders 200
-127.0.0.1 - - [17/Dec/2026 14:28:40] POST /orders/5/pay 303
-127.0.0.1 - - [17/Dec/2026 14:28:40] GET /payments/4 200
-127.0.0.1 - - [17/Dec/2026 14:28:40] GET /vnpay/return 200
-127.0.0.1 - - [17/Dec/2026 14:28:40] POST /login 303
-127.0.0.1 - - [17/Dec/2026 14:28:40] GET /cashier 200
-127.0.0.1 - - [17/Dec/2026 14:28:40] POST /payments/4/confirm 403
-127.0.0.1 - - [17/Dec/2026 14:28:40] GET /vnpay/mock/4 404
-127.0.0.1 - - [17/Dec/2026 14:28:40] GET /vnpay/ipn 200
-127.0.0.1 - - [17/Dec/2026 14:28:40] GET /vnpay/ipn 200
-127.0.0.1 - - [17/Dec/2026 14:28:40] GET /vnpay/ipn 200
-127.0.0.1 - - [17/Dec/2026 14:28:40] GET /vnpay/return 200
+test_sandbox_signed_links_and_ipn (tests.test_vnpay_http.TestVnpayHTTP.test_sandbox_signed_links_and_ipn) ... 127.0.0.1 - - [18/Dec/2026 08:46:52] POST /login 303
+127.0.0.1 - - [18/Dec/2026 08:46:52] GET /orders 200
+127.0.0.1 - - [18/Dec/2026 08:46:52] POST /orders/5/pay 303
+127.0.0.1 - - [18/Dec/2026 08:46:52] GET /payments/4 200
+127.0.0.1 - - [18/Dec/2026 08:46:52] GET /vnpay/return 200
+127.0.0.1 - - [18/Dec/2026 08:46:52] POST /login 303
+127.0.0.1 - - [18/Dec/2026 08:46:52] GET /cashier 200
+127.0.0.1 - - [18/Dec/2026 08:46:52] POST /payments/4/confirm 403
+127.0.0.1 - - [18/Dec/2026 08:46:52] GET /vnpay/mock/4 404
+127.0.0.1 - - [18/Dec/2026 08:46:52] GET /vnpay/ipn 200
+127.0.0.1 - - [18/Dec/2026 08:46:52] GET /vnpay/ipn 200
+127.0.0.1 - - [18/Dec/2026 08:46:52] GET /vnpay/ipn 200
+127.0.0.1 - - [18/Dec/2026 08:46:52] GET /vnpay/return 200
 ok
 
 ----------------------------------------------------------------------
-Ran 67 tests in 4.355s
+Ran 73 tests in 5.884s
 
 OK
