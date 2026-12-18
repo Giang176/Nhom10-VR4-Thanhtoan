@@ -205,7 +205,7 @@ Tài liệu tham chiếu chính thức: https://sandbox.vnpayment.vn/apis/docs/t
 | NFR05 | Xác thực kết quả cổng | HMAC, sai merchant, sai ref, sai amount, replay, Return URL read-only |
 | NFR06 | Tách môi trường, bảo mật demo | Không commit secret, mock không hoạt động khi sandbox, public HTTPS và secure cookie |
 
-Đã xác minh 73 test Python offline: 67 test nền và 6 test QR. QR còn được giải mã độc lập từ SVG trả về HTTP, khớp payload. Giao diện tiền mặt và quy tắc giao dịch giữ nguyên. Chưa kiểm thử trình duyệt v0.2.2, PostgreSQL và Sandbox chính thức; QR demo không phải VietQR.
+Đã xác minh 73 test Python offline: 67 test nền và 6 test QR. Máy nhóm chạy lại 73/73 PASS trong 8,462 giây ngày 18/12/2026. QR được giải mã độc lập từ SVG trả về HTTP và ảnh thực tế, khớp dữ liệu. Kiểm tra trình duyệt đơn #003: SUCCESS/PAID, giữ giao dịch FAILED cũ. Giao diện tiền mặt và quy tắc giao dịch giữ nguyên; chưa nghiệm thu thủ công toàn bộ bản mới, PostgreSQL và Sandbox chính thức. QR demo không phải VietQR. Đã push main tại c1954b2.
 
 
 ## 9. QR mô phỏng và sơ đồ bổ sung

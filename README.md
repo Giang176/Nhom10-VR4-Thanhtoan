@@ -2,7 +2,7 @@
 
 **Công nghệ phần mềm · GV Vũ Thị Trà**  
 Trường Đại học Sư phạm – Đại học Đà Nẵng, Khoa Toán – Tin  
-Phiên bản phát triển **v0.2.2 – 18/12/2026 (QR mô phỏng cục bộ)**
+Phiên bản **v0.2.2 – 18/12/2026 (QR mô phỏng cục bộ)**. Đã push lên nhánh `main` tại commit `c1954b2`.
 
 Hai phương thức của một mô-đun:
 
@@ -102,16 +102,16 @@ Không commit mật khẩu DB; tách database demo với database chạy Sandbox
 python -m unittest discover -v
 ```
 
-Hoặc bấm RUN_TESTS.bat. Kết quả phát triển hiện tại: **73/73 PASS** (67 test v0.2.1 + 6 test QR mới). Các test dùng CSDL SQLite riêng, HTTP localhost và merchant giả để kiểm chứng logic; không truy cập VNPAY thật. Xem log trong docs/test-results.txt.
+Hoặc bấm RUN_TESTS.bat. Kết quả: **73/73 PASS** (67 test nền + 6 test QR mới). Ngày 18/12/2026, chạy lại trên máy nhóm: `Ran 73 tests in 8.462s`, `OK`. Các test dùng CSDL SQLite riêng, HTTP localhost và merchant giả để kiểm chứng logic; không truy cập VNPAY thật. Xem log trong docs/test-results.txt và [tổng hợp nghiệm thu](docs/evidence/README.md).
 
 ## 6. Trước khi nộp
 
-- Chạy UAT trên trình duyệt hai phương thức, kiểm tra desktop/mobile (xem docs/QUICK_DEMO.md).
+- Đã kiểm tra thủ công luồng QR thành công trên trình duyệt máy nhóm: đơn #003, 200.000đ, Payment SUCCESS, Order PAID; lịch sử giữ giao dịch FAILED cũ. Nhóm xác nhận quét được QR bằng điện thoại, chưa có ảnh kết quả quét. Kiểm tra lại tiền mặt ở bản mới và các ca thất bại/hủy, giao diện hẹp nếu cần (docs/QUICK_DEMO.md).
 - Chạy lại PostgreSQL nếu dùng; VNPAY Sandbox chính thức chỉ là tùy chọn, chưa kiểm chứng. Không cần hosting cho cổng mock.
-- Chụp minh chứng thật; chốt phân công/% đóng góp (tổng 100%).
-- Đưa repo lên GitHub (không commit data/, .env, .venv/, khóa merchant, mật khẩu).
+- Đã có minh chứng giao diện QR, kết quả và Terminal 73 test trong báo cáo riêng; chốt phân công/% đóng góp thực tế (tổng 100%).
+- Đã push bản v0.2.2 lên GitHub: commit `f3daabf` (QR), `c1954b2` (tài liệu và kiểm thử). Không commit data/, .env, .venv/, khóa merchant, mật khẩu.
 - Nhóm trưởng xác nhận quyền truy cập và nộp link tại https://forms.gle/8jHnU12tYgBpRQuFA trước giờ báo cáo ít nhất 24 giờ.
 
-Bản v0.2.2 đã tích hợp QR mô phỏng, không yêu cầu tài khoản ngân hàng ảo/thật. Kiểm tra QR bằng camera/ứng dụng quét mã thông thường; trang QR không tự đánh dấu đã thanh toán. Chạy lại test và demo trình duyệt trên máy nhóm, chốt đóng góp thực tế. Bản v0.2.1 đã được push; v0.2.2 chưa xác nhận đã push hoặc nộp biểu mẫu.
+Bản v0.2.2 đã tích hợp QR mô phỏng, không yêu cầu tài khoản ngân hàng ảo/thật. Kiểm tra QR bằng camera/ứng dụng quét mã thông thường; trang QR không tự đánh dấu đã thanh toán. Đã chạy lại 73 kiểm thử và kiểm tra luồng QR thành công trên máy nhóm, đã push v0.2.2. Chốt tỷ lệ đóng góp thực tế; chưa xác nhận nộp biểu mẫu.
 
 Hướng dẫn đưa code lên nhánh main: [docs/GITHUB_UPDATE.md](docs/GITHUB_UPDATE.md).

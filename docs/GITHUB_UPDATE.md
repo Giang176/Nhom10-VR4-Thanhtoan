@@ -2,7 +2,7 @@
 
 Kho nhóm: https://github.com/Giang176/Nhom10-VR4-Thanhtoan
 
-Bản v0.2.1 đã được nhóm push (6a32d30). Bản v0.2.2 bổ sung QR mô phỏng, không dùng tài khoản ngân hàng thật/ảo. Không tạo repo hoặc git init lại.
+Bản v0.2.2 đã được push lên main ngày 18/12/2026 tại c1954b2 (trước đó 6a32d30). Bổ sung QR mô phỏng, không dùng tài khoản ngân hàng thật/ảo. Hướng dẫn dưới đây áp dụng cho các lần cập nhật tiếp theo; không tạo repo hoặc git init lại.
 
 1. Chạy thử v0.2.2 trong thư mục giải nén riêng theo QUICK_DEMO.md.
 2. Mở terminal trong thư mục Git hiện tại; kiểm tra trạng thái và đồng bộ khi thư mục sạch.
@@ -13,7 +13,7 @@ git pull --ff-only origin main
 git log -5 --oneline
 ```
 
-3. Sao lưu và ghép các tệp cập nhật từ v0.2.2 vào repo hiện tại. Nếu có commit mới sau 6a32d30, đối chiếu trước khi chép, không ghi đè thay đổi đồng đội. Giữ nguyên .git và dữ liệu cần lưu.
+3. Sao lưu và ghép các tệp cập nhật từ v0.2.2 vào repo hiện tại. Nếu có commit mới từ lần đồng bộ gần nhất, đối chiếu trước khi chép, không ghi đè thay đổi đồng đội. Giữ nguyên .git và dữ liệu cần lưu.
 4. Chạy lại kiểm thử, xem danh sách thay đổi và commit bằng thông tin tác giả thực tế.
 
 ```powershell

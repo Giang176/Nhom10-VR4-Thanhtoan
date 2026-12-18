@@ -12,7 +12,7 @@ Nhóm 10 – Module 4 – Thanh toán, v0.2.2.
 Chạy `python -m unittest discover -v`. Mỗi integration test tạo file DB tạm rồi xóa khi xong; test HTTP mở server cổng tạm trên localhost. Log gốc: test-results.txt.
 
 - **VNPAY tests bổ sung**: tests/test_vnpay.py (18 test unit/integration) và tests/test_vnpay_http.py (2 test HTTP). Dùng merchant giả, ký callback offline, không gọi mạng. Tổng bộ Python v0.2.0: 61 test.
-- **Kết quả bản 0.2.2**: 73/73 PASS, gồm 67 test v0.2.1 và 6 test QR bổ sung, xem log test-results.txt ngày 18/12/2026. Không phải kết quả chạy PostgreSQL hoặc Sandbox thật.
+- **Kết quả bản 0.2.2**: 73/73 PASS, gồm 67 test v0.2.1 và 6 test QR bổ sung, xem log test-results.txt ngày 18/12/2026. Máy nhóm chạy lại 73/73 PASS trong 8,462 giây (18/12/2026), có ảnh Terminal trong báo cáo. Không phải kết quả chạy PostgreSQL hoặc Sandbox thật.
 
 ## 2. Đối chiếu yêu cầu với test đã tự động hóa
 
@@ -48,7 +48,7 @@ Chạy `python -m unittest discover -v`. Mỗi integration test tạo file DB t�
 
 Bộ Python không phải lần thực thi PostgreSQL TC01–TC13. Kết quả SQL giữa kỳ đã được ghi trong báo cáo nguồn; phải tái chạy trên PostgreSQL phục vụ cuối kỳ, chưa đánh dấu PASS trước khi thực thi.
 
-## 4. Thực nghiệm trên máy nhóm (chờ nghiệm thu v0.2.2)
+## 4. Thực nghiệm trên máy nhóm (nghiệm thu một phần v0.2.2)
 
 | ID | Hành động | Kết quả mong đợi | Kết quả thực tế |
 |---|---|---|---|
@@ -61,6 +61,7 @@ Bộ Python không phải lần thực thi PostgreSQL TC01–TC13. Kết quả S
 | UAT07 | Cường xem đơn hủy, hoặc An truy cập đơn của Bình | Từ chối thanh toán hoặc trang 404 | Chờ chạy |
 | UAT08 | Tra cứu lọc, màn hình hẹp, tải lại sau thanh toán | Đúng dữ liệu, không tràn bố cục ngoài vùng bảng | Chờ chạy |
 | UAT09 | PostgreSQL TC01–TC13 | Mỗi TC PASS, rollback mẫu | Chờ chạy |
+| UAT10 | An tạo chuyển khoản QR đơn #003, quét QR, chọn thành công, xem chi tiết và lịch sử | QR đúng số tiền/ref; SUCCESS, PAID, giữ FAILED cũ | PASS thủ công ngày 18/12/2026, ảnh giao diện trong báo cáo; quét điện thoại do người thao tác xác nhận, chưa có ảnh điện thoại |
 
 ## 5. Minh chứng cần thu
 
@@ -115,7 +116,7 @@ File `tests/test_cash_acceptance.py` dùng server HTTP cổng ngẫu nhiên và 
 | AT05 | test_uat_history_scope_and_empty | Lọc đúng chủ, không lộ dữ liệu, lọc sai → 400, giao dịch khác chủ → 404 — PASS |
 | AT06 | test_uat_cash_csrf_invalid | CSRF sai → 403, trạng thái vẫn PENDING — PASS |
 
-**Tổng số test bản trước QR v0.2.1:** 67/67 PASS. Không sửa kết quả thủ công. Mã test và log đầy đủ là minh chứng kỹ thuật. Không chạy PostgreSQL do môi trường này không có PostgreSQL server. Không chạy browser UAT mới vì trình duyệt Chromium không có binary tương thích trong môi trường; trên máy nhóm dùng QUICK_DEMO.md. Script `scripts/capture_demo.py` là công cụ tùy chọn để thu ảnh thật bằng Playwright/Chromium, chưa nghiệm thu thành công ở môi trường này. Không dùng ảnh cũ như minh chứng phiên bản mới.
+**Tổng số test bản trước QR v0.2.1:** 67/67 PASS. Không sửa kết quả thủ công. Mã test và log đầy đủ là minh chứng kỹ thuật. Không chạy PostgreSQL do môi trường này không có PostgreSQL server. Lần kiểm thử phát triển trước QR không có Chromium tương thích. Ngày 18/12/2026, nhóm thực hiện luồng QR thủ công trên máy nhóm (UAT10). Script `scripts/capture_demo.py` là công cụ tùy chọn để thu ảnh thật bằng Playwright/Chromium, chưa nghiệm thu thành công ở môi trường này. Không dùng ảnh cũ như minh chứng phiên bản mới.
 
 ## 9. Kiểm thử QR mô phỏng v0.2.2
 
@@ -128,4 +129,4 @@ File `tests/test_cash_acceptance.py` dùng server HTTP cổng ngẫu nhiên và 
 | QR05 | Route HTTP chỉ trả SVG cho chủ đơn PENDING mock; từ chối khách khác, thu ngân, chưa đăng nhập và giao dịch kết thúc | PASS |
 | QR06 | Route QR bị vô hiệu ở Sandbox | PASS |
 
-Tổng: 73/73 PASS. Đã giải mã độc lập QR từ SVG thật của route HTTP, khớp payload (docs/evidence/qr-decode.txt). Không phát sinh tiền thật, chưa thử quét bằng điện thoại/app ngân hàng và chưa nghiệm thu trình duyệt v0.2.2. Giấy phép encoder kèm app/vendor/.
+Tổng: 73/73 PASS. Đã giải mã độc lập QR từ SVG thật của route HTTP, khớp payload (docs/evidence/qr-decode.txt). Không phát sinh tiền thật. QR được giải mã độc lập từ ảnh trình duyệt máy nhóm; người thao tác xác nhận quét được bằng điện thoại (chưa có ảnh điện thoại). Không sử dụng app ngân hàng. UAT10 thành công; các ca thủ công khác và PostgreSQL/Sandbox thực chưa nghiệm thu đầy đủ. Giấy phép encoder kèm app/vendor/.
