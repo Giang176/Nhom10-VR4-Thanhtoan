@@ -41,29 +41,49 @@ class TestVnpayHTTP(unittest.TestCase):
         status,h,_=self.request(f"/orders/{order}/pay",{"csrf":csrf,"method_id":"2"},cookie)
         self.assertEqual(status,303)
         return h["Location"]
-    def test_mock_online_customer_flow(self):
+    def test_mock_qr_only_cashier_decides(self):
         self.start(GatewayConfig())
         cookie,csrf,_=self.login("an")
-        location=self.create(cookie,csrf)
-        status,_,body=self.request(location,cookie=cookie)
-        self.assertEqual(status,200)
-        link=re.search(r'href="(/vnpay/mock/\d+)"',body)[1]
-        self.assertIn("Mô phỏng VNPAY cục bộ",body)
-        status,_,body=self.request(link,cookie=cookie)
-        self.assertIn("QR DEMO · KHÔNG CHUYỂN TIỀN THẬT",body)
-        status,h,_=self.request(link,{"csrf":csrf,"decision":"FAILED"},cookie)
-        self.assertEqual(status,303)
-        status,_,body=self.request(h["Location"],cookie=cookie)
-        self.assertEqual(status,200);self.assertIn("Thất bại",body)
-        location=self.create(cookie,csrf)
-        _,_,body=self.request(location,cookie=cookie)
-        link=re.search(r'href="(/vnpay/mock/\d+)"',body)[1]
-        status,h,_=self.request(link,{"csrf":csrf,"decision":"SUCCESS"},cookie)
-        self.assertEqual(status,303)
-        status,_,body=self.request(h["Location"],cookie=cookie)
-        self.assertIn("Thành công",body)
-        self.assertIn("Đã thanh toán",self.request(location,cookie=cookie)[2])
+        cashier,ct,_=self.login("thungan")
+        for result in ("FAILED","SUCCESS"):
+            loc=self.create(cookie,csrf)
+            body=self.request(loc,cookie=cookie)[2]
+            link=re.search(r'href="(/vnpay/mock/\d+)"',body)[1]
+            self.assertNotIn("/confirm",body)
+            self.assertNotIn("IPN",body)
+            self.assertIn('title="PENDING"',body)
+            status,_,qr=self.request(link,cookie=cookie)
+            self.assertEqual(status,200)
+            self.assertIn("QR DEMO · KHÔNG CHUYỂN TIỀN THẬT",qr)
+            self.assertIn("Làm mới trạng thái",qr)
+            self.assertNotIn('name="decision"',qr)
+            self.assertNotIn('name="result"',qr)
+            self.assertNotIn('/confirm',qr)
+            for val in ("SUCCESS","FAILED","CANCEL"):
+                self.assertEqual(self.request(link,{"csrf":csrf,"decision":val},cookie)[0],403)
+            self.assertEqual(self.request(loc+"/confirm",{"csrf":csrf,"result":result,"role":"cashier"},cookie)[0],403)
+            self.assertEqual(self.request(loc+"/confirm",{"csrf":"wrong","result":result},cashier)[0],403)
+            self.assertIn(loc,self.request("/cashier",cookie=cashier)[2])
+            body=self.request(loc,cookie=cashier)[2]
+            self.assertIn('title="PENDING"',body)
+            self.assertIn("Xác nhận thành công",body)
+            self.assertIn("Xác nhận thất bại",body)
+            self.assertIn("Nội dung giao dịch",body)
+            status,h,_=self.request(loc+"/confirm",{"csrf":ct,"result":result},cashier)
+            self.assertEqual((status,h.get("Location")),(303,loc))
+            self.assertNotIn(loc,self.request("/cashier",cookie=cashier)[2])
+            body=self.request(loc,cookie=cookie)[2]
+            self.assertIn('title="'+result+'"',body)
+            self.assertIn('title="PAID"' if result=="SUCCESS" else 'title="WAITING_PAYMENT"',body)
+            self.assertEqual(self.request(loc+"/confirm",{"csrf":ct,"result":result},cashier)[0],409)
         self.assertEqual(json.loads(self.request("/vnpay/ipn")[2])["RspCode"],"99")
+    def test_sample_bank_transfer_cashier_confirm(self):
+        self.start(GatewayConfig())
+        cashier,ct,_=self.login("thungan")
+        self.assertIn("Xác nhận thành công",self.request("/payments/2",cookie=cashier)[2])
+        self.assertEqual(self.request("/payments/2/confirm",{"csrf":ct,"result":"SUCCESS"},cashier)[0],303)
+        p=self.server.service.detail({"role":"customer","customer_id":2},2)
+        self.assertEqual((p["Status"],p["OrderStatus"]),("SUCCESS","PAID"))
     def test_sandbox_signed_links_and_ipn(self):
         self.start(CFG)
         cookie,csrf,h=self.login("binh")

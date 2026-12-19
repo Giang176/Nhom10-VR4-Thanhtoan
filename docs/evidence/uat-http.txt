@@ -1,0 +1,79 @@
+127.0.0.1 - - [19/Dec/2026 10:31:39] POST /login 303
+127.0.0.1 - - [19/Dec/2026 10:31:39] GET /orders 200
+127.0.0.1 - - [19/Dec/2026 10:31:39] POST /login 303
+127.0.0.1 - - [19/Dec/2026 10:31:39] GET /cashier 200
+127.0.0.1 - - [19/Dec/2026 10:31:39] POST /login 303
+127.0.0.1 - - [19/Dec/2026 10:31:39] GET /orders 200
+127.0.0.1 - - [19/Dec/2026 10:31:39] POST /login 303
+127.0.0.1 - - [19/Dec/2026 10:31:39] GET /orders 200
+127.0.0.1 - - [19/Dec/2026 10:31:39] GET /history 200
+127.0.0.1 - - [19/Dec/2026 10:31:39] POST /login 401
+UAT01 PASS: An chỉ thấy #001 150.000 và #003 200.000; không thấy đơn Bình; mật khẩu sai HTTP 401.
+127.0.0.1 - - [19/Dec/2026 10:31:39] POST /login 303
+127.0.0.1 - - [19/Dec/2026 10:31:39] GET /orders 200
+127.0.0.1 - - [19/Dec/2026 10:31:39] POST /orders/3/pay 303
+127.0.0.1 - - [19/Dec/2026 10:31:39] POST /orders/3/pay 409
+127.0.0.1 - - [19/Dec/2026 10:31:39] GET /payments/4 200
+UAT02 PASS: Payment #4: 200.000 VND, PENDING, đơn #003 WAITING_PAYMENT; bỏ qua amount=1 từ form.
+UAT03 PASS: HTTP 303 và 409; SQLite chỉ có 1 giao dịch hoạt động cho đơn #003.
+127.0.0.1 - - [19/Dec/2026 10:31:39] POST /payments/4/confirm 403
+127.0.0.1 - - [19/Dec/2026 10:31:39] POST /payments/4/confirm 403
+127.0.0.1 - - [19/Dec/2026 10:31:39] POST /payments/4/confirm 303
+127.0.0.1 - - [19/Dec/2026 10:31:39] GET /payments/4 200
+127.0.0.1 - - [19/Dec/2026 10:31:39] POST /payments/4/confirm 409
+UAT04 PASS: SUCCESS + PAID, ProcessedAt có giá trị. Khách/CSRF sai 403; xác nhận lại 409.
+127.0.0.1 - - [19/Dec/2026 10:31:39] POST /orders/5/pay 303
+127.0.0.1 - - [19/Dec/2026 10:31:39] GET /payments/5 200
+127.0.0.1 - - [19/Dec/2026 10:31:39] GET /vnpay/mock/5 200
+127.0.0.1 - - [19/Dec/2026 10:31:39] GET /vnpay/mock/5/qr.svg 200
+127.0.0.1 - - [19/Dec/2026 10:31:39] GET /vnpay/mock/5/qr.svg 404
+127.0.0.1 - - [19/Dec/2026 10:31:39] GET /vnpay/mock/5/qr.svg 403
+127.0.0.1 - - [19/Dec/2026 10:31:39] POST /vnpay/mock/5 403
+127.0.0.1 - - [19/Dec/2026 10:31:39] POST /vnpay/mock/5 403
+127.0.0.1 - - [19/Dec/2026 10:31:39] POST /vnpay/mock/5 403
+127.0.0.1 - - [19/Dec/2026 10:31:39] POST /payments/5/confirm 403
+127.0.0.1 - - [19/Dec/2026 10:31:39] POST /payments/5/confirm 403
+127.0.0.1 - - [19/Dec/2026 10:31:39] POST /payments/5/confirm 403
+127.0.0.1 - - [19/Dec/2026 10:31:39] GET /vnpay/ipn 200
+127.0.0.1 - - [19/Dec/2026 10:31:39] POST /orders/5/pay 409
+B01 PASS: POST biểu mẫu QR cũ và đường dẫn xác nhận trả 403. Đơn #005 vẫn chờ, giao dịch PENDING. Yêu cầu trùng bị chặn.
+127.0.0.1 - - [19/Dec/2026 10:31:39] GET /payments/5 200
+127.0.0.1 - - [19/Dec/2026 10:31:39] GET /cashier 200
+127.0.0.1 - - [19/Dec/2026 10:31:39] POST /payments/5/confirm 303
+127.0.0.1 - - [19/Dec/2026 10:31:39] GET /cashier 200
+127.0.0.1 - - [19/Dec/2026 10:31:39] POST /payments/5/confirm 409
+127.0.0.1 - - [19/Dec/2026 10:31:39] GET /payments/5 200
+127.0.0.1 - - [19/Dec/2026 10:31:39] GET /payments/5 200
+UAT05 PASS: Thu ngân xác nhận FAILED, đơn #005 vẫn WAITING_PAYMENT. Khách được thử lại.
+127.0.0.1 - - [19/Dec/2026 10:31:39] POST /orders/5/pay 303
+127.0.0.1 - - [19/Dec/2026 10:31:39] GET /payments/6 200
+127.0.0.1 - - [19/Dec/2026 10:31:39] GET /vnpay/mock/6 200
+127.0.0.1 - - [19/Dec/2026 10:31:39] GET /vnpay/mock/6/qr.svg 200
+127.0.0.1 - - [19/Dec/2026 10:31:39] GET /payments/6 200
+127.0.0.1 - - [19/Dec/2026 10:31:39] GET /cashier 200
+127.0.0.1 - - [19/Dec/2026 10:31:39] POST /payments/6/confirm 303
+127.0.0.1 - - [19/Dec/2026 10:31:39] GET /cashier 200
+127.0.0.1 - - [19/Dec/2026 10:31:39] POST /payments/6/confirm 409
+127.0.0.1 - - [19/Dec/2026 10:31:39] GET /payments/6 200
+127.0.0.1 - - [19/Dec/2026 10:31:39] GET /vnpay/mock/6/qr.svg 409
+127.0.0.1 - - [19/Dec/2026 10:31:39] GET /vnpay/mock/6 303
+127.0.0.1 - - [19/Dec/2026 10:31:39] POST /orders/5/pay 409
+UAT06 PASS: Thu ngân xác nhận SUCCESS, đơn #005 PAID. Mã tham chiếu mới, giữ lần FAILED, không ghi IPN giả.
+127.0.0.1 - - [19/Dec/2026 10:31:39] GET /orders/5 404
+127.0.0.1 - - [19/Dec/2026 10:31:39] GET /orders/4 200
+127.0.0.1 - - [19/Dec/2026 10:31:39] GET /orders/4 200
+127.0.0.1 - - [19/Dec/2026 10:31:39] POST /orders/4/pay 409
+127.0.0.1 - - [19/Dec/2026 10:31:39] POST /orders/1/pay 409
+127.0.0.1 - - [19/Dec/2026 10:31:39] GET /cashier 403
+UAT07 PASS: Sai chủ 404; đơn CANCELLED hoặc PAID không được trả tiền (409); khách vào thu ngân 403.
+127.0.0.1 - - [19/Dec/2026 10:31:39] GET /history 200
+127.0.0.1 - - [19/Dec/2026 10:31:39] GET /history 200
+127.0.0.1 - - [19/Dec/2026 10:31:39] GET /history 200
+127.0.0.1 - - [19/Dec/2026 10:31:39] GET /history 200
+127.0.0.1 - - [19/Dec/2026 10:31:39] GET /payments/6 200
+127.0.0.1 - - [19/Dec/2026 10:31:39] GET /style.css 200
+UAT08a PASS: Đơn #005 có 2 giao dịch: 1 FAILED, 1 SUCCESS; bộ lọc đúng; reload vẫn PAID, khác chủ không thấy dữ liệu.
+UAT08b CHƯA CHẠY: Kiểm tra giao diện 390×844 cần chạy riêng với trình duyệt.
+UAT09 CHƯA CHẠY: Bộ HTTP/SQLite không chạy các ca SQL PostgreSQL.
+UAT10 PASS: SVG HTTP hợp lệ, vùng trắng 4 module, matrix khớp; payload đúng 180.000 VND, đơn #005, ref riêng; SUCCESS/PAID. Chưa quét lại bằng điện thoại trong phiên này.
+KẾT QUẢ: 10 PASS, 2 CHƯA CHẠY

@@ -1,3 +1,5 @@
-# Cập nhật bàn giao QR
+# Bàn giao phần QR
 
-Nhóm đã chọn QR mô phỏng thay VietQR thật vì không dùng tài khoản ngân hàng hợp lệ. Xem QR_DEMO.md và QUICK_DEMO.md. Giữ nguyên code, sử dụng dữ liệu mẫu, không chuyển tiền. Phần đóng góp thực tế của từng thành viên cần nhóm xác nhận.
+Đã tích hợp tạo mã trong app/demo_qr.py. Giữ giấy phép trong app/vendor/. Khi chỉnh giao diện, giữ mã tham chiếu đồng nhất giữa màn hình khách và thu ngân. Chỉ khách sở hữu giao dịch đang chờ mới xem được ảnh QR. Thu ngân đối chiếu bằng thông tin trên trang chi tiết.
+
+Đối chiếu US04, AC02 và AC04 với [thiết kế](Requirement_Design.md). Chạy [kiểm thử](Test_Plan.md), sau đó trình diễn theo [hai vai](QUICK_DEMO.md). Không gửi thông tin tài khoản thật hoặc chọn kết quả trên màn hình khách.

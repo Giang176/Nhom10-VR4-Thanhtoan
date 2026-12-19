@@ -1,13 +1,11 @@
-# Thiết kế QR mô phỏng – v0.2.2
+# Chuyển khoản QR mô phỏng
 
-**Phạm vi:** chuyển khoản được mô phỏng ngay trên localhost. Không cần tài khoản ngân hàng, merchant, hosting, OTP, API key. Không hỗ trợ gửi tiền thực; không phải chuẩn VietQR/VNPAY QR và không yêu cầu app ngân hàng nhận dạng. Camera hoặc ứng dụng QR thông thường có thể đọc văn bản nhúng.
+Ứng dụng tạo một giao dịch PENDING và một mã tham chiếu cho mỗi lần chuyển khoản mới. Khách mở QR để soát mã đơn, số tiền, đơn vị nhận mô phỏng, nội dung và mã tham chiếu. Mã không chứa tài khoản ngân hàng, liên kết trả tiền, mật khẩu hay phiên đăng nhập.
 
-## Triển khai
-- F03 tạo Payment PENDING và PaymentGateway. GET chi tiết có nút Hiển thị mã QR cho giao dịch chuyển khoản đủ điều kiện.
-- GET /vnpay/mock/{id}: trang hiển thị người nhận Vehicle Rental (mô phỏng), số tiền đúng từ DB, mã đơn, nội dung VR4, mã tham chiếu và trạng thái.
-- GET /vnpay/mock/{id}/qr.svg: trả mã SVG từ server. Yêu cầu session khách đúng chủ, mode mock, PENDING và link còn hiệu lực. Tiền mặt, người khác, giao dịch terminal hoặc Sandbox bị từ chối.
-- app/demo_qr.py xây dựng payload và tạo SVG; thư viện encoder được kèm theo tại app/vendor/ và giữ giấy phép. CSP chỉ cho hình ảnh cùng origin.
-- QR chỉ là thông tin, **quét mã không xác nhận thanh toán**. Khách nhấn mô phỏng thành công/thất bại/hủy; POST có CSRF và callback ký thử nghiệm được kiểm tra trước cập nhật. SUCCESS + PAID cùng transaction; FAILED giữ đơn chờ và cho retry. Không đổi schema.
+1. Chủ giao dịch mở `GET /vnpay/mock/{id}`. Ảnh SVG chỉ hiển thị cho chính khách đó khi đang chờ trong chế độ mock. Gửi biểu mẫu chọn kết quả cũ sẽ nhận HTTP 403.
+2. Thu ngân mở `/cashier` và chọn chi tiết. Sau khi đối chiếu, thu ngân gửi SUCCESS hoặc FAILED tới `POST /payments/{id}/confirm` kèm mã CSRF. Máy chủ kiểm tra vai trò, loại giao dịch, trạng thái và tổng tiền trước khi ghi nhận thành công.
+3. Chỉ SUCCESS chuyển đơn sang PAID. Sau FAILED, khách có thể tạo lần thanh toán mới với mã tham chiếu riêng. Xác nhận trùng trả 409.
 
-## Kết quả
-73/73 test auto PASS; 6 test QR bổ sung. QR từ route HTTP thực tế đã được giải mã độc lập bằng libzbar và khớp payload. Xem evidence/qr_sample.png và evidence/qr-decode.txt. Đây là minh chứng giải mã trên bộ dữ liệu mẫu, không phải ảnh hiển thị trình duyệt hoặc quét bằng điện thoại. Ngày 18/12/2026, nhóm chạy 73/73 test PASS trong 8,462 giây và thử QR trên trình duyệt: đơn #003, 200.000đ, giao dịch #004, IPN 00, SUCCESS/PAID, lịch sử giữ giao dịch FAILED cũ. QR từ ảnh thực tế được giải mã độc lập; người thao tác xác nhận quét được bằng điện thoại, chưa có ảnh điện thoại. Minh chứng nằm trong báo cáo cuối kỳ. Các ca thất bại/hủy vẫn cần kiểm tra thủ công nếu cần; đã có test tự động. Không thử app ngân hàng hoặc phát sinh tiền thật.
+Dữ liệu mẫu cũ của đơn #002 chưa có mã QR. Thu ngân đối chiếu mã giao dịch và số tiền để xử lý. Chế độ Sandbox chỉ cập nhật chuyển khoản qua IPN hợp lệ.
+
+[Hướng dẫn trình diễn](QUICK_DEMO.md) · [Mẫu QR](evidence/qr_sample.png) · [Kết quả giải mã](evidence/qr-decode.txt).

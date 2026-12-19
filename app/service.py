@@ -25,6 +25,9 @@ class PaymentService:
         require_role(actor, "customer")
         with self.db.connect() as cx:
             return cx.all('''SELECT r.*,
+                (SELECT m."MethodName" FROM "Payment" p JOIN "PaymentMethod" m
+                  ON m."PaymentMethodID"=p."PaymentMethodID" WHERE p."RentalOrderID"=r."RentalOrderID"
+                  ORDER BY p."PaymentDate" DESC, p."PaymentID" DESC LIMIT 1) AS "LastMethod",
                 (SELECT p."Status" FROM "Payment" p WHERE p."RentalOrderID"=r."RentalOrderID"
                   ORDER BY p."PaymentDate" DESC, p."PaymentID" DESC LIMIT 1) AS "PaymentStatus"
                 FROM "RentalOrder" r WHERE r."CustomerID"=? ORDER BY r."RentalOrderID"''',
@@ -95,16 +98,24 @@ class PaymentService:
                 raise BusinessError("Không tìm thấy giao dịch.", 404)
             order = cx.lock('SELECT * FROM "RentalOrder" WHERE "RentalOrderID"=?', (payment["RentalOrderID"],))
             payment = cx.lock('SELECT * FROM "Payment" WHERE "PaymentID"=?', (payment_id,))
-            if cx.one('SELECT "PaymentID" FROM "PaymentGateway" WHERE "PaymentID"=?', (payment_id,)):
-                raise BusinessError("Giao dịch trực tuyến chỉ được xác nhận qua IPN đã xác minh.", 403)
-            method=cx.one('SELECT "MethodName" FROM "PaymentMethod" WHERE "PaymentMethodID"=?',(payment["PaymentMethodID"],))
-            if method["MethodName"]=="Chuyển khoản" and result!="FAILED":
-                raise BusinessError("Chuyển khoản mô phỏng cũ chỉ được kết thúc thất bại để thử lại qua VNPAY.",403)
+            # Phân quyền theo bản ghi đã khóa, không lấy loại giao dịch từ biểu mẫu.
+            gateway = cx.lock('SELECT "Mode" FROM "PaymentGateway" WHERE "PaymentID"=?',
+                              (payment_id,))
+            method = cx.one('SELECT "MethodName" FROM "PaymentMethod" WHERE "PaymentMethodID"=?',
+                            (payment["PaymentMethodID"],))
+            if gateway or method["MethodName"] == "Chuyển khoản":
+                # Bao gồm cả giao dịch chuyển khoản mẫu chưa có PaymentGateway.
+                if self.gateway.mode != "mock" or (gateway and gateway["Mode"] != "mock"):
+                    raise BusinessError("Thu ngân không được xác nhận giao dịch Sandbox.", 403)
+            if result == "SUCCESS" and payment["Amount"] != order["TotalAmount"]:
+                raise BusinessError("Số tiền giao dịch khác tổng tiền đơn thuê. Hãy đối chiếu lại.", 409)
             check_confirmation(payment, order, result)
             self._apply_result(cx, payment, result)
 
     def process_ipn(self, params):
         """Không dùng session; chỉ nhận kết quả từ callback đã xác thực."""
+        if self.gateway.mode != "sandbox":
+            return "99"
         code=self.gateway.check_callback(params)
         if code!="00":
             return code

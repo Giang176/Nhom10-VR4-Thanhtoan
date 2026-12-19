@@ -2,7 +2,7 @@
 
 ## A. Chế độ và yêu cầu
 
-- mock: địa chỉ localhost, phản hồi được ký bằng khóa test do dự án tạo sẵn; không truy cập VNPAY hay nhập dữ liệu thẻ. Mock route chỉ bật trong mode mock; public IPN bị vô hiệu hóa.
+- Chế độ mock chạy cục bộ. Thu ngân xử lý cả tiền mặt và chuyển khoản mô phỏng. IPN bị vô hiệu hóa. QR chỉ dùng để đối chiếu.
 - sandbox: redirect từ chi tiết thanh toán tới cổng chính thức; dùng TmnCode/HashSecret riêng, HTTPS công khai và IPN được cấu hình tại merchant. Không được bật mock khi đã công khai server, không dùng production keys. Chế độ này dùng cookie Secure và yêu cầu mật khẩu demo riêng.
 
 Cổng: https://sandbox.vnpayment.vn/paymentv2/vpcpay.html  

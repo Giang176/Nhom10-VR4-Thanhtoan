@@ -22,8 +22,9 @@ diagram('sequence_cash',['Khách hàng','HTTP + Service','CSDL','Thu ngân'],[
  (1,0,'Chi tiết PENDING',True),(3,1,'POST xác nhận SUCCESS',False),
  (1,2,'Transaction: SUCCESS + PAID',False),(1,3,'Kết quả đã ghi nhận',True),
  (0,1,'GET làm mới trạng thái',False),(1,0,'SUCCESS / PAID',True)])
-diagram('sequence_transfer',['Khách hàng','HTTP + Service','Cổng mock','CSDL'],[
- (0,1,'POST tạo chuyển khoản',False),(1,3,'Tạo Payment PENDING + Gateway',False),
- (1,0,'Thông tin, liên kết QR',True),(0,2,'Xem QR, chọn kết quả demo',False),
- (2,1,'Callback có chữ ký thử nghiệm',False),(1,3,'Xác minh và cập nhật nguyên tử',False),
- (2,0,'Return URL',True),(0,1,'GET kết quả (chỉ đọc)',False)])
+diagram('sequence_transfer',['Khách hàng','HTTP + Service','CSDL','Thu ngân'],[
+ (0,1,'Tạo yêu cầu chuyển khoản',False),(1,2,'Lưu PENDING và mã tham chiếu',False),
+ (1,0,'Hiển thị QR để đối chiếu',True),(3,1,'Mở giao dịch chờ, đối chiếu mã và số tiền',False),
+ (3,1,'Xác nhận thành công hoặc thất bại',False),(1,2,'Ghi kết quả và trạng thái đơn',False),
+ (1,3,'Trả kết quả đã lưu',True),(0,1,'Làm mới trạng thái',False),
+ (1,0,'Hiển thị kết quả',True)])

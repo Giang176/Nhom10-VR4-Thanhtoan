@@ -6,7 +6,7 @@ import os
 import re
 from http.cookies import SimpleCookie
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-from urllib.parse import urlsplit, parse_qs, urlencode
+from urllib.parse import urlsplit, parse_qs
 from datetime import datetime
 from hmac import compare_digest
 from .db import Database, ROOT
@@ -15,7 +15,7 @@ from .auth import Sessions
 from .domain import BusinessError, require_role
 from . import views
 from .demo_qr import demo_qr_svg
-from .vnpay import GatewayConfig, parse_callback, ipn_reply, mock_callback, VN_TZ
+from .vnpay import GatewayConfig, parse_callback, ipn_reply, VN_TZ
 
 class Handler(BaseHTTPRequestHandler):
     def log_request(self, code="-", size="-"):
@@ -23,10 +23,15 @@ class Handler(BaseHTTPRequestHandler):
         self.log_message('%s %s %s', self.command, urlsplit(self.path).path, str(code))
     def gateway_link(self, payment):
         g=self.server.service.gateway
-        if (payment["Status"]!="PENDING" or payment["Mode"]!=g.mode or payment["TmnCode"]!=g.tmn_code
-            or payment["ExpireDate"]<datetime.now(VN_TZ).strftime("%Y%m%d%H%M%S")):
+        if payment["Status"] != "PENDING" or payment["Mode"] != g.mode:
             return None
-        return g.payment_url(payment) if g.mode=="sandbox" else f'/vnpay/mock/{payment["PaymentID"]}'
+        if g.mode == "mock":
+            # QR thông tin có thể đọc trong suốt thời gian chờ thu ngân.
+            return f'/vnpay/mock/{payment["PaymentID"]}'
+        if (payment["TmnCode"] != g.tmn_code or
+                payment["ExpireDate"] < datetime.now(VN_TZ).strftime("%Y%m%d%H%M%S")):
+            return None
+        return g.payment_url(payment)
     def ipn(self, query):
         code="99"
         try:
@@ -101,7 +106,7 @@ class Handler(BaseHTTPRequestHandler):
         s = self.server.service
         if path=="/vnpay/ipn" and not post:
             return self.ipn(url.query)
-        if path=="/vnpay/return" and not post:
+        if path=="/vnpay/return" and not post and s.gateway.mode=="sandbox":
             try:
                 params=parse_callback(url.query)
             except ValueError:
@@ -137,27 +142,15 @@ class Handler(BaseHTTPRequestHandler):
                 return self.redirect(f"/payments/{pid}")
             match = re.fullmatch(r"/vnpay/mock/(\d+)",path)
             if match:
-                require_role(actor,"customer")
-                if s.gateway.mode!="mock":
-                    raise BusinessError("Chức năng chỉ dành cho demo cục bộ.",404)
-                p=s.detail(actor,self.positive(match[1]))
-                if not self.gateway_link(p) or p["Mode"]!="mock":
-                    raise BusinessError("Giao dịch không còn khả dụng.",409)
-                try:
-                    params=mock_callback(s.gateway,p,f.get("decision"))
-                except ValueError:
-                    raise BusinessError("Kết quả mô phỏng không hợp lệ.")
-                code=s.process_ipn(params)
-                if code not in ("00","02"):
-                    raise BusinessError("Chưa ghi nhận được kết quả mô phỏng.",409)
-                return self.redirect("/vnpay/return?"+urlencode(params))
+                # Chặn cả biểu mẫu chọn kết quả còn mở từ giao diện cũ.
+                raise BusinessError("Khách chỉ được xem QR. Thu ngân xác nhận tại chi tiết giao dịch.",403)
             match = re.fullmatch(r"/payments/(\d+)/confirm",path)
             if match:
                 s.confirm(actor,self.positive(match[1]),f.get("result"))
                 return self.redirect(f"/payments/{match[1]}")
         else:
             if path=="/orders":
-                return self.reply(200,views.orders(actor,s.orders(actor)))
+                return self.reply(200,views.orders(actor,s.orders(actor),parse_qs(url.query).get("show",["all"])[0],s.gateway.mode=="sandbox"))
             match = re.fullmatch(r"/orders/(\d+)",path)
             if match:
                 order, latest = s.order(actor,self.positive(match[1]))
@@ -177,13 +170,15 @@ class Handler(BaseHTTPRequestHandler):
                 if s.gateway.mode!="mock":
                     raise BusinessError("Chức năng chỉ dành cho demo cục bộ.",404)
                 p=s.detail(actor,self.positive(match[1]))
-                if not self.gateway_link(p) or p["Mode"]!="mock":
-                    raise BusinessError("Giao dịch không còn khả dụng.",409)
+                if p["Mode"] != "mock":
+                    raise BusinessError("Giao dịch không có mã QR mô phỏng.",404)
+                if p["Status"] != "PENDING":
+                    return self.redirect(f'/payments/{p["PaymentID"]}')
                 return self.reply(200,views.mock_gateway(actor,p))
             match = re.fullmatch(r"/payments/(\d+)",path)
             if match:
                 p=s.detail(actor,self.positive(match[1]))
-                return self.reply(200,views.payment_detail(actor,p,self.gateway_link(p) if actor["role"]=="customer" else None))
+                return self.reply(200,views.payment_detail(actor,p,self.gateway_link(p) if actor["role"]=="customer" else None, s.gateway.mode))
             if path=="/history":
                 q = parse_qs(url.query)
                 order_id = self.positive(q["order_id"][0]) if q.get("order_id") else None
@@ -191,7 +186,7 @@ class Handler(BaseHTTPRequestHandler):
                 return self.reply(200,views.history(actor,s.history(actor,order_id,status),order_id,status))
             if path=="/cashier":
                 require_role(actor,"cashier")
-                return self.reply(200,views.cashier(actor,s.history(actor,status="PENDING")))
+                return self.reply(200,views.cashier(actor,s.history(actor,status="PENDING"),s.gateway.mode))
         raise BusinessError("Trang không tồn tại.",404)
 
 def make_server(db, host="127.0.0.1", port=8000, gateway=None):
@@ -205,12 +200,19 @@ def main():
     parser = argparse.ArgumentParser(description="Vehicle Rental Module 4")
     parser.add_argument("--port",type=int,default=8000)
     parser.add_argument("--reset-demo",action="store_true",help="Xóa dữ liệu SQLite mô phỏng và tạo lại mẫu")
+    parser.add_argument("--midterm", action="store_true", help="Dùng bộ 5 đơn riêng phục vụ đối chiếu giữa kỳ")
     args = parser.parse_args()
     db = Database.from_env()
     try:
         gateway=GatewayConfig.from_env()
     except ValueError as exc:
         parser.error(str(exc))
+    if args.midterm:
+        if gateway.mode != "mock" or db.pg or os.getenv("VR4_SQLITE_PATH"):
+            parser.error("--midterm chỉ dùng với SQLite mô phỏng mặc định")
+        db = Database(ROOT / "data" / "midterm.sqlite3")
+    elif not db.pg and gateway.mode == "mock" and not os.getenv("VR4_SQLITE_PATH"):
+        db = Database(ROOT / "data" / "demo9.sqlite3")
     if args.reset_demo:
         if gateway.mode=="sandbox":
             parser.error("Không reset dữ liệu khi đang kết nối VNPAY Sandbox.")
@@ -220,6 +222,9 @@ def main():
             return
         db.path.unlink(missing_ok=True)
     server = make_server(db,port=args.port,gateway=gateway)
+    if not args.midterm and not db.pg and gateway.mode=="mock" and not os.getenv("VR4_SQLITE_PATH"):
+        from .demo_orders import add_demo_orders
+        add_demo_orders(db)
     print(f"Vehicle Rental · {'PostgreSQL' if db.pg else 'SQLite demo'} · VNPAY {gateway.mode} · http://127.0.0.1:{args.port}",flush=True)
     if gateway.mode=="sandbox":
         print("Public Return URL:",gateway.return_url," | IPN:",gateway.base_url+"/vnpay/ipn",flush=True)

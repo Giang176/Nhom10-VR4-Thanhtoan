@@ -1,8 +1,9 @@
-# Minh chứng v0.2.2
-- docs/test-results.txt: 73/73 test tự động.
-- qr_sample.png: raster hóa QR SVG thực tế nhận từ HTTP route cho dữ liệu mẫu An, đơn #003, 200.000đ.
-- qr-decode.txt: giải mã độc lập bằng libzbar và đối chiếu payload PASS.
-- Hai tệp qr_sample.png và qr-decode.txt là minh chứng giải mã kỹ thuật, không phải ảnh chụp UI/điện thoại.
-- Minh chứng thực tế trên máy nhóm ngày 18/12/2026 đã được lưu trong báo cáo cuối kỳ: màn hình QR, trang Return, chi tiết giao dịch, lịch sử, Terminal 73/73 PASS (8,462 giây), Terminal push v0.2.2 từ 6a32d30 lên c1954b2.
-- Kết quả QR đơn #003: 200.000đ, giao dịch #004 SUCCESS, đơn PAID, mã IPN mô phỏng 00, lịch sử bảo toàn giao dịch FAILED cũ. Mã tham chiếu khớp từ QR sang chi tiết. Người thao tác xác nhận quét được QR bằng điện thoại; chưa có ảnh kết quả quét trên điện thoại.
-- Không phát sinh tiền thật. Chưa chạy PostgreSQL TC01–TC13 cuối kỳ hoặc VNPAY Sandbox chính thức.
+# Minh chứng nghiệm thu
+
+- [77 ca kiểm thử Python](../test-results.txt) đều đạt.
+- [Bảng nghiệm thu](UAT.md) có 10 kịch bản đạt trên HTTP/SQLite. Hai mục còn lại là trình duyệt ở kích thước 390 × 844 và PostgreSQL.
+- [Dữ liệu đã ghi](uat_http/results.json) và [nhật ký thực thi](uat-http.txt) cho thấy khách bị từ chối khi tự xác nhận. Chỉ thu ngân được quyết định kết quả trong chế độ mô phỏng.
+- [Ảnh QR từ máy chủ](uat_http/qr_success.svg), [ảnh PNG](uat_http/qr_success.png) và [kết quả giải mã bằng libzbar](uat_http/qr_decode.txt) thuộc lần thử lại đơn #005.
+- [Cách chạy lại](../Test_Plan.md). Ảnh chụp trình duyệt cho luồng mới chưa được thu trong lần chạy này.
+
+[Kiểm tra bổ sung bộ chín đơn](demo-orders.txt) dùng SQLite tạm, độc lập với các minh chứng năm đơn gốc.

@@ -4,7 +4,7 @@ digraph G {
  edge [fontname="DejaVu Sans", fontsize=10, color="#526C71", dir=none]
  customer [shape=box, label="Khách hàng", fillcolor="#FFFFFF"]
  cashier [shape=box,label="Thu ngân",fillcolor="#FFFFFF"]
- gateway [shape=box,label="Cổng mock / Sandbox",fillcolor="#FFFFFF"]
+ gateway [shape=box,label="Sandbox (tùy chọn)",fillcolor="#FFFFFF"]
  subgraph cluster_module {label="Module 4 – Thanh toán"; color="#B5CCCB"; style=rounded
   f1 [shape=ellipse,label="F01\nXem thông tin"]
   f2 [shape=ellipse,label="F02\nChọn phương thức"]

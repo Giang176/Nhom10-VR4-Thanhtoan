@@ -1,6 +1,6 @@
 # Requirement & Design – Vehicle Rental · Module 4 – Thanh toán
 **Nhóm 10 · Công nghệ phần mềm · GV Vũ Thị Trà**  
-Phiên bản 0.2.2 – 18/12/2026 (QR mô phỏng)
+
 
 ## 1. Phạm vi và thay đổi so với giữa kỳ
 
@@ -9,7 +9,7 @@ Bản giữa kỳ xác định F01–F05, BR01–BR07, bốn bảng quan hệ v�
 | Tác nhân | Trách nhiệm |
 |---|---|
 | Khách hàng | Xem đơn của mình, chọn phương thức, tạo yêu cầu và tra cứu kết quả/lịch sử |
-| Thu ngân | Xem giao dịch, xác nhận tiền mặt; không được xác nhận giao dịch trực tuyến mới |
+| Thu ngân | Tra cứu giao dịch chờ và xác nhận thành công hoặc thất bại cho cả tiền mặt và chuyển khoản mô phỏng |
 | Cổng thanh toán | VNPAY Sandbox gửi callback có chữ ký qua IPN và chuyển hướng trình duyệt về Return URL |
 | Hệ thống | Kiểm tra quyền, điều kiện, chữ ký, mã tham chiếu, số tiền, khóa và cập nhật trạng thái nguyên tử |
 
@@ -20,7 +20,7 @@ Bản giữa kỳ xác định F01–F05, BR01–BR07, bốn bảng quan hệ v�
 | US01 | Khách muốn biết số tiền và tình trạng đơn thuê | F01 Xem thông tin | Hiển thị mã đơn, xe, thời gian, tổng tiền, OrderStatus, giao dịch gần nhất hoặc chưa có; không thấy đơn của người khác |
 | US02 | Khách muốn chọn cách thanh toán khả dụng | F02 Lựa chọn | Chỉ tiền mặt và chuyển khoản đang hoạt động; mỗi yêu cầu chọn đúng một; từ chối thiếu/sai mã hoặc phương thức bị tắt |
 | US03 | Khách muốn tạo thanh toán cho đơn hợp lệ | F03 Thực hiện | Kiểm tra chủ đơn, WAITING_PAYMENT, tiền dương, phương thức hoạt động, chưa PENDING/SUCCESS; tạo Payment PENDING với Amount lấy từ DB; chuyển khoản tạo thêm PaymentGateway, hiển thị QR demo nếu mock hoặc URL VNPAY nếu sandbox; có thể retry sau FAILED |
-| US04 | Khách muốn biết kết quả; thu ngân muốn ghi nhận tiền mặt | F04 Kết quả và trạng thái | Chi tiết mã, đơn, phương thức, tiền, ngày, ProcessedAt, trạng thái; tiền mặt do thu ngân; giao dịch trực tuyến mới chỉ qua IPN đúng chữ ký, mã, merchant, số tiền và kết quả xác định; Return URL chỉ đọc; SUCCESS và PAID cùng transaction; FAILED giữ WAITING_PAYMENT |
+| US04 | Khách cần biết kết quả. Thu ngân cần ghi nhận thanh toán | F04 Kết quả và trạng thái | AC02 và AC04 áp dụng cho cả hai phương thức mô phỏng. Chỉ thu ngân được xác nhận. Khách theo dõi kết quả. SUCCESS cập nhật PAID cùng lúc. FAILED giữ WAITING_PAYMENT và cho phép thử lại. |
 | US05 | Khách muốn tra cứu mọi lần giao dịch của mình | F05 Lịch sử | Đúng chủ, gồm PENDING/SUCCESS/FAILED; lọc theo đơn hoặc trạng thái; sắp xếp ngày và ID giảm dần; giữ FAILED khi retry, không sửa dữ liệu |
 
 ## 3. Quy tắc nghiệp vụ
@@ -30,13 +30,13 @@ Bản giữa kỳ xác định F01–F05, BR01–BR07, bốn bảng quan hệ v�
 | BR01 | Chỉ thanh toán/xem đơn thuộc khách đăng nhập | Session, truy vấn tham số hóa CustomerID |
 | BR02 | WAITING_PAYMENT, TotalAmount>0 | check_order; CHECK; CreatePayment |
 | BR03 | Tiền mặt hoặc chuyển khoản đang hoạt động | PaymentMethod, check_method |
-| BR04 | Thanh toán toàn bộ số tiền đơn, không tin amount từ form | Amount lấy từ TotalAmount, đối chiếu lại tại IPN |
+| BR04 | Thanh toán toàn bộ số tiền đơn, không tin amount từ form | Amount lấy từ TotalAmount, đối chiếu lại khi thu ngân ghi thành công hoặc khi nhận IPN Sandbox |
 | BR05 | Tối đa một PENDING hoặc SUCCESS cho một đơn, bất kể phương thức | Khóa đơn, UX_Payment_ActiveOrder, check_active_payment |
-| BR06 (sửa cuối kỳ) | PENDING trước xác nhận; thu ngân xác nhận tiền mặt, IPN xác nhận chuyển khoản mới | require_role, check_confirmation, VNPAY signature + merchant + ref + amount |
+| BR06 | Tạo PENDING, sau đó thu ngân xác nhận tiền mặt và chuyển khoản mô phỏng | require_role, kiểm tra CSRF, check_confirmation và khóa dòng khi ghi |
 | BR07 | SUCCESS→PAID đồng thời; FAILED giữ WAITING_PAYMENT, retry bằng dòng mới | Transaction Database.connect, ConfirmPayment, partial UNIQUE |
 | BR08 (bổ sung) | IPN lặp không xử lý lại, không dùng Return URL ghi kết quả | Terminal status check; unique TxnRef/TransactionNo; return_payment chỉ đọc |
 | BR09 (bổ sung) | Phân biệt mock và sandbox, không tự giải phóng PENDING khi trạng thái chưa xác định | Mode, TmnCode; chỉ kết thúc trạng thái gateway rõ ràng; giới hạn 15 phút của link không phải tự FAILED |
-| BR10 (tương thích) | Chuyển khoản mô phỏng cũ không có PaymentGateway được giữ lịch sử; nếu còn PENDING chỉ được kết thúc FAILED để tạo lần mới | Migration 06 không xóa dữ liệu; confirm từ chối SUCCESS cũ |
+| BR10 | Chuyển khoản mẫu cũ còn PENDING được thu ngân đối chiếu mã giao dịch và số tiền | Xử lý trong chế độ mock kể cả khi thiếu bản ghi PaymentGateway |
 
 ## 4. Quy trình và trạng thái
 
@@ -47,17 +47,13 @@ flowchart TD
  B -- Có --> C[Chọn một phương thức]
  C --> D[Tạo Payment PENDING]
  D --> E{Phương thức}
- E -- Tiền mặt --> F[Thu ngân xác nhận đã nhận tiền]
- E -- Chuyển khoản --> G[Tạo PaymentGateway; QR demo hoặc URL ký HMAC]
- G --> H[VNPAY Sandbox hoặc trang QR mock cục bộ]
- H --> I[IPN: xác minh chữ ký, merchant, ref, amount]
- H --> R[Return URL chỉ đọc CSDL]
- I --> J{Kết quả xác định?}
- J -- Không --> W[Giữ PENDING]
- J -- Có --> K{Thành công?}
- F --> K
- K -- Có --> L[Payment SUCCESS + Order PAID]
- K -- Không --> M[Payment FAILED; Order WAITING_PAYMENT]
+ E -- Tiền mặt --> F[Thu ngân đối chiếu]
+ E -- Chuyển khoản mô phỏng --> G[Khách xem QR và mã tham chiếu]
+ G --> F
+ F --> K{Thu ngân xác nhận}
+ K -- Chưa xác nhận --> W[Giữ PENDING]
+ K -- Thành công --> L[Payment SUCCESS + Order PAID]
+ K -- Thất bại --> M[Payment FAILED và Order WAITING_PAYMENT]
  M --> N[Giữ lịch sử, cho retry]
  L --> O[Tra cứu lịch sử]
  N --> O
@@ -66,11 +62,11 @@ flowchart TD
 | Trạng thái hiện tại | Sự kiện hợp lệ | Trạng thái sau |
 |---|---|---|
 | Không có Payment | Tạo yêu cầu đủ điều kiện | PENDING, ProcessedAt NULL |
-| PENDING tiền mặt | Thu ngân xác nhận đã thu | SUCCESS, ProcessedAt; Order PAID |
-| PENDING tiền mặt | Thu ngân xác nhận thất bại | FAILED; Order WAITING_PAYMENT |
-| PENDING chuyển khoản mới | IPN xác minh: ResponseCode 00 và TransactionStatus 00, TransactionNo khác 0 | SUCCESS, ProcessedAt; Order PAID |
-| PENDING chuyển khoản mới | IPN xác minh: ResponseCode khác 00 và TransactionStatus 02 | FAILED; Order WAITING_PAYMENT |
-| PENDING chuyển khoản mới | Return URL, IPN không hợp lệ, trạng thái không rõ, hết hạn link | Không đổi |
+| PENDING tiền mặt hoặc chuyển khoản mô phỏng | Thu ngân xác nhận đã thu | SUCCESS, ProcessedAt; Order PAID |
+| PENDING tiền mặt hoặc chuyển khoản mô phỏng | Thu ngân xác nhận thất bại | FAILED; Order WAITING_PAYMENT |
+| PENDING chuyển khoản Sandbox | IPN xác minh: ResponseCode 00 và TransactionStatus 00, TransactionNo khác 0 | SUCCESS, ProcessedAt; Order PAID |
+| PENDING chuyển khoản Sandbox | IPN xác minh: ResponseCode khác 00 và TransactionStatus 02 | FAILED; Order WAITING_PAYMENT |
+| PENDING chuyển khoản Sandbox | Return URL, IPN không hợp lệ, trạng thái không rõ, hết hạn link | Không đổi |
 | SUCCESS/FAILED | Callback lặp | Không đổi (RspCode 02) |
 | FAILED | Retry | Giữ giao dịch cũ; tạo Payment mới PENDING |
 
@@ -87,7 +83,7 @@ flowchart LR
  C -->|Sandbox link| P[VNPAY Sandbox]
  P -->|GET IPN| H
  P -->|Return URL| C
- G --> M[Mock signed callback cục bộ]
+ H --> M[QR mô phỏng để đối chiếu]
  S --> DB[(PostgreSQL / SQLite)]
 ```
 
@@ -96,7 +92,7 @@ flowchart LR
 | app/domain.py | Business rules độc lập I/O |
 | app/auth.py | Session và tài khoản demo |
 | app/server.py | HTTP route, CSRF, parse callback, JSON, không log query chứa chữ ký |
-| app/vnpay.py | Cấu hình môi trường, chuẩn hóa tham số, HMAC-SHA512, URL PAY, ký mock, xác minh |
+| app/vnpay.py | Cấu hình môi trường, chuẩn hóa tham số, HMAC-SHA512, URL PAY, xác minh IPN Sandbox |
 | app/service.py | F01–F05, quyền, khóa, IPN, cập nhật nguyên tử, history |
 | app/db.py | DB adapter, transaction, migration mock |
 | app/views.py, static/style.css | Giao diện và biểu mẫu, escape dữ liệu |
@@ -171,6 +167,8 @@ UX_Payment_ActiveOrder: unique theo RentalOrderID khi Status IN ('PENDING','SUCC
 
 ## 7. HTTP và giao thức VNPAY
 
+Thông báo IPN, chữ ký và Return URL bên dưới chỉ áp dụng cho kết nối Sandbox tùy chọn. Ở chế độ mock, xác nhận của thu ngân không tạo dữ liệu IPN.
+
 | Route | Method | Quyền / xử lý |
 |---|---|---|
 | /login | GET/POST | Tài khoản demo, tạo session |
@@ -179,9 +177,9 @@ UX_Payment_ActiveOrder: unique theo RentalOrderID khi Status IN ('PENDING','SUCC
 | /orders/{id}/pay | POST | Khách, CSRF, F03 |
 | /payments/{id} | GET | Khách đúng chủ/thu ngân, chi tiết F04 |
 | /cashier | GET | Thu ngân xem giao dịch chờ |
-| /payments/{id}/confirm | POST | Thu ngân, CSRF, tiền mặt hoặc đóng FAILED chuyển khoản mô phỏng cũ |
+| /payments/{id}/confirm | POST | Thu ngân, CSRF, giao dịch chờ. Cho phép tiền mặt và chuyển khoản mô phỏng. Chặn chuyển khoản Sandbox |
 | /history?order_id=&status= | GET | Lọc đúng quyền, F05 |
-| /vnpay/mock/{id} | GET/POST | Khách đúng chủ, chỉ mode mock; GET hiển thị QR và trạng thái, POST CSRF, tạo callback ký thử nghiệm |
+| /vnpay/mock/{id} | GET | Chủ giao dịch xem QR mô phỏng đang chờ. POST từ biểu mẫu cũ bị từ chối với HTTP 403 |
 | /vnpay/mock/{id}/qr.svg | GET | Owner, PENDING, mode mock, giao dịch còn khả dụng; trả SVG mã QR |
 | /vnpay/ipn | GET | Chỉ mode sandbox, không session; xác minh callback, JSON RspCode/Message |
 | /vnpay/return | GET | Xác minh chữ ký, chỉ đọc, kiểm tra chủ nếu có session; không cập nhật DB |
@@ -205,9 +203,15 @@ Tài liệu tham chiếu chính thức: https://sandbox.vnpayment.vn/apis/docs/t
 | NFR05 | Xác thực kết quả cổng | HMAC, sai merchant, sai ref, sai amount, replay, Return URL read-only |
 | NFR06 | Tách môi trường, bảo mật demo | Không commit secret, mock không hoạt động khi sandbox, public HTTPS và secure cookie |
 
-Đã xác minh 73 test Python offline: 67 test nền và 6 test QR. Máy nhóm chạy lại 73/73 PASS trong 8,462 giây ngày 18/12/2026. QR được giải mã độc lập từ SVG trả về HTTP và ảnh thực tế, khớp dữ liệu. Kiểm tra trình duyệt đơn #003: SUCCESS/PAID, giữ giao dịch FAILED cũ. Giao diện tiền mặt và quy tắc giao dịch giữ nguyên; chưa nghiệm thu thủ công toàn bộ bản mới, PostgreSQL và Sandbox chính thức. QR demo không phải VietQR. Đã push main tại c1954b2.
+Cả 77 ca kiểm thử Python đều đạt. Bộ nghiệm thu HTTP/SQLite có 10 kịch bản đạt, 2 mục chưa chạy gồm bố cục màn hình hẹp và PostgreSQL. Chưa thực hiện giao dịch qua Sandbox. Xem [bảng nghiệm thu](evidence/UAT.md).
 
 
 ## 9. QR mô phỏng và sơ đồ bổ sung
 
-Các hình UML, kiến trúc và ERD có tại docs/diagrams/. QR là dữ liệu text UTF-8/ASCII từ Payment và PaymentGateway: đơn vị nhận demo, mã đơn, amount (VND), nội dung và TxnRef. Không chứa số tài khoản, ngân hàng, URL chuyển tiền hoặc thông tin khách hàng. app/demo_qr.py sinh SVG bằng encoder MIT được giữ kèm giấy phép. QR chỉ hiển thị khi đúng chủ, PENDING, mode mock và liên kết còn hiệu lực. Quét QR không làm thay đổi trạng thái. POST có CSRF và callback mock đã ký mới ghi kết quả. Không đổi schema; đọc QR_DEMO.md để xem đặc tả và test.
+Các sơ đồ nằm trong diagrams/. Mã QR chứa tên đơn vị nhận mô phỏng, mã đơn, số tiền, nội dung và mã tham chiếu. Khách quét để đối chiếu, sau đó bấm Làm mới trạng thái. Chỉ thu ngân có thể ghi kết quả cho giao dịch mô phỏng. Dữ liệu QR và giấy phép bộ mã hóa được mô tả trong [hướng dẫn QR](QR_DEMO.md) và app/vendor/.
+
+## Dữ liệu trình diễn mở rộng
+
+SQLite mặc định dùng data/demo9.sqlite3 riêng. Giữ nguyên năm đơn và ba giao dịch giữa kỳ, thêm #006 của An, #007 của Bình, #008 và #009 của Cường. Từng khách có ba đơn. Đơn #003 có giao dịch thất bại nên được xếp riêng ở mục Cần thử lại. Các đơn #005, #006, #009 chưa tạo giao dịch. Bộ lọc không thay đổi trạng thái nghiệp vụ trong CSDL.
+
+Chạy `python -m app.server --midterm` để đối chiếu năm đơn giữa kỳ. Chạy `python scripts/check_demo_orders.py` để kiểm tra ba phiên khách, bộ lọc và xác nhận tiền mặt của thu ngân. Xem [dữ liệu mẫu](../README.md).

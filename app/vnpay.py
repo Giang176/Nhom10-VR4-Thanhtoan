@@ -118,17 +118,6 @@ def outcome(params):
         return "FAILED"
     return None
 
-def mock_callback(cfg, payment, decision):
-    if cfg.mode!="mock" or payment["Mode"]!="mock" or decision not in ("SUCCESS","FAILED","CANCEL"):
-        raise ValueError("Mô phỏng không hợp lệ.")
-    code,status={"SUCCESS":("00","00"),"FAILED":("09","02"),"CANCEL":("24","02")}[decision]
-    params={"vnp_TmnCode":cfg.tmn_code,"vnp_TxnRef":payment["TxnRef"],
-            "vnp_Amount":str(amount_minor(payment["Amount"])),"vnp_ResponseCode":code,
-            "vnp_TransactionStatus":status, "vnp_TransactionNo":str(payment["PaymentID"]) if decision=="SUCCESS" else "0",
-            "vnp_PayDate":datetime.now(VN_TZ).strftime("%Y%m%d%H%M%S"),
-            "vnp_OrderInfo":f"Thanh toan thue xe don {payment['RentalOrderID']}"}
-    return signed(params,cfg.secret)
-
 IPN_MESSAGES={"00":"Confirm Success","01":"Order not found","02":"Order already confirmed",
               "04":"Invalid amount","97":"Invalid signature","99":"Unconfirmed or invalid request"}
 def ipn_reply(code):

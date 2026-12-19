@@ -9,7 +9,7 @@ from tempfile import TemporaryDirectory
 from unittest.mock import patch
 from urllib.parse import urlsplit, parse_qs, urlencode
 from app.vnpay import (GatewayConfig, amount_minor, canonical, signature, signed, valid_signature,
-                       parse_callback, mock_callback, outcome, VN_TZ, SANDBOX_URL)
+                       parse_callback, outcome, VN_TZ, SANDBOX_URL)
 from app.db import Database
 from app.service import PaymentService
 from app.domain import BusinessError
@@ -127,11 +127,12 @@ class TestVnpayService(unittest.TestCase):
         with self.assertRaises(BusinessError): self.s.create(AN,3,1)
         with self.assertRaises(BusinessError): self.s.confirm(CASHIER,self.pid,"SUCCESS")
         self.assertEqual(self.s.detail(AN,self.pid)["Status"],"PENDING")
-    def test_legacy_transfer_cannot_be_marked_success(self):
+    def test_sandbox_cannot_confirm_legacy_transfers(self):
         with self.assertRaises(BusinessError):
             self.s.confirm(CASHIER,2,"SUCCESS")
-        self.s.confirm(CASHIER,2,"FAILED")
-        self.assertEqual(self.s.detail(BINH,2)["Status"],"FAILED")
+        with self.assertRaises(BusinessError):
+            self.s.confirm(CASHIER,2,"FAILED")
+        self.assertEqual(self.s.detail(BINH,2)["Status"],"PENDING")
     def test_concurrent_ipn_only_one_applies(self):
         with ThreadPoolExecutor(max_workers=2) as pool:
             results=list(pool.map(self.s.process_ipn,[callback(CFG,self.p)]*2))
@@ -146,7 +147,7 @@ class TestVnpayService(unittest.TestCase):
         mock=GatewayConfig()
         mock_params=callback(mock,self.p)
         self.assertEqual(self.s.process_ipn(mock_params),"97")
-        self.assertEqual(PaymentService(self.db,mock).process_ipn(mock_params),"01")
+        self.assertEqual(PaymentService(self.db,mock).process_ipn(mock_params),"99")
     def test_transaction_rolls_back_if_metadata_fails(self):
         with self.db.connect(write=True) as cx:
             cx.execute('''CREATE TRIGGER gateway_abort BEFORE UPDATE ON "PaymentGateway"

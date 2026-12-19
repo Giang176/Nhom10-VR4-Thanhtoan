@@ -78,11 +78,15 @@ class TestDemoQRHTTP(unittest.TestCase):
         self.assertEqual(self.request(qr)[0],303)
         other,_,_=self.login("binh")
         self.assertEqual(self.request(qr,cookie=other)[0],404)
-        cashier,_,_=self.login("thungan")
+        cashier,ctoken,_=self.login("thungan")
         self.assertEqual(self.request(qr,cookie=cashier)[0],403)
         status,_,_=self.request(gateway,{"csrf":csrf,"decision":"SUCCESS"},cookie)
-        self.assertEqual(status,303)
+        self.assertEqual(status,403)
+        self.assertEqual(self.request(qr,cookie=cookie)[0],200)
+        self.assertEqual(self.request(payment+"/confirm",{"csrf":ctoken,"result":"SUCCESS"},cashier)[0],303)
         self.assertEqual(self.request(qr,cookie=cookie)[0],409)
+        status,h,_=self.request(gateway,cookie=cookie)
+        self.assertEqual((status,h.get("Location")),(303,payment))
     def test_mock_qr_disabled_in_sandbox(self):
         from tests.test_vnpay import CFG
         self.start(CFG)

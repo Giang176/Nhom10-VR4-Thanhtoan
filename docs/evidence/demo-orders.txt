@@ -1,0 +1,29 @@
+127.0.0.1 - - [19/Dec/2026 10:31:32] POST /login 303
+127.0.0.1 - - [19/Dec/2026 10:31:32] GET / 303
+127.0.0.1 - - [19/Dec/2026 10:31:32] GET /orders 200
+127.0.0.1 - - [19/Dec/2026 10:31:32] GET /orders 200
+127.0.0.1 - - [19/Dec/2026 10:31:32] GET /orders 200
+127.0.0.1 - - [19/Dec/2026 10:31:32] GET /orders 200
+127.0.0.1 - - [19/Dec/2026 10:31:32] GET /orders 200
+127.0.0.1 - - [19/Dec/2026 10:31:32] GET /orders 200
+127.0.0.1 - - [19/Dec/2026 10:31:32] POST /login 303
+127.0.0.1 - - [19/Dec/2026 10:31:32] GET / 303
+127.0.0.1 - - [19/Dec/2026 10:31:32] GET /orders 200
+127.0.0.1 - - [19/Dec/2026 10:31:32] GET /orders 200
+127.0.0.1 - - [19/Dec/2026 10:31:32] GET /orders 200
+127.0.0.1 - - [19/Dec/2026 10:31:32] GET /orders 200
+127.0.0.1 - - [19/Dec/2026 10:31:32] GET /orders 200
+127.0.0.1 - - [19/Dec/2026 10:31:32] GET /orders 200
+127.0.0.1 - - [19/Dec/2026 10:31:32] POST /login 303
+127.0.0.1 - - [19/Dec/2026 10:31:32] GET / 303
+127.0.0.1 - - [19/Dec/2026 10:31:32] GET /orders 200
+127.0.0.1 - - [19/Dec/2026 10:31:32] GET /orders 200
+127.0.0.1 - - [19/Dec/2026 10:31:32] GET /orders 200
+127.0.0.1 - - [19/Dec/2026 10:31:32] GET /orders 200
+127.0.0.1 - - [19/Dec/2026 10:31:32] GET /orders 200
+127.0.0.1 - - [19/Dec/2026 10:31:32] GET /orders 200
+PASS: Giu 3 giao dich giua ky va khong them trung sau khoi dong lai.
+PASS an [6, 3, 1]
+PASS binh [5, 2, 7]
+PASS cuong [9, 8, 4]
+PASS: Thu ngan xac nhan tien mat #008, ket qua duoc giu lai.

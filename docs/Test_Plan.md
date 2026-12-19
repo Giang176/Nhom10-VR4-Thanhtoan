@@ -1,32 +1,27 @@
-# Unit Test và kế hoạch nghiệm thu
+# Kế hoạch kiểm thử và kết quả
 
-Nhóm 10 – Module 4 – Thanh toán, v0.2.2.
+## 1. Cách tái lập
 
-## 1. Phân loại kiểm thử
+Từ thư mục chứa app và tests, chạy trên Python 3.10 trở lên. Các ca kiểm thử dùng cơ sở dữ liệu tạm riêng.
 
-- **Unit test**: `tests/test_domain.py`, 12 test độc lập database.
-- **Integration test**: `tests/test_service.py`, 18 test dịch vụ + CSDL SQLite; `tests/test_midterm_constraints.py`, 8 test ràng buộc tương ứng TC01–TC08.
-- **HTTP end-to-end**: `tests/test_http.py`, 3 test gồm xác thực, phân quyền, CSRF và luồng khách hàng ↔ thu ngân.
-- **PostgreSQL SQL test**: `sql/04_midterm_tests.sql`, 13 ca kế thừa giữa kỳ; yêu cầu chạy lại riêng trên CSDL mới có dữ liệu mẫu chưa thay đổi.
+```powershell
+python -m unittest discover -v
+python scripts/acceptance_http.py --output data/uat-check
+```
 
-Chạy `python -m unittest discover -v`. Mỗi integration test tạo file DB tạm rồi xóa khi xong; test HTTP mở server cổng tạm trên localhost. Log gốc: test-results.txt.
+[Nhật ký Python](test-results.txt) có 77 ca đạt. [Biên bản HTTP](evidence/UAT.md) ghi 10 kịch bản đạt và 2 mục chưa chạy. Không cộng hai bộ vì có tình huống trùng nhau. Trên Linux đã cài Pillow và libzbar, có thể chạy `python scripts/verify_qr_libzbar.py --input data/uat-check` để giải mã độc lập.
 
-- **VNPAY tests bổ sung**: tests/test_vnpay.py (18 test unit/integration) và tests/test_vnpay_http.py (2 test HTTP). Dùng merchant giả, ký callback offline, không gọi mạng. Tổng bộ Python v0.2.0: 61 test.
-- **Kết quả bản 0.2.2**: 73/73 PASS, gồm 67 test v0.2.1 và 6 test QR bổ sung, xem log test-results.txt ngày 18/12/2026. Máy nhóm chạy lại 73/73 PASS trong 8,462 giây (18/12/2026), có ảnh Terminal trong báo cáo. Không phải kết quả chạy PostgreSQL hoặc Sandbox thật.
+## 2. Phạm vi kiểm thử
 
-## 2. Đối chiếu yêu cầu với test đã tự động hóa
-
-| Phạm vi | Test đại diện | Kỳ vọng |
-|---|---|---|
-| F01, BR01 | test_f01_order_and_latest; test_f01_no_transaction; test_f01_access_other_customer | Đúng số tiền/xe/trạng thái, không thấy đơn của người khác, xử lý chưa có giao dịch |
-| F02, BR03 | test_f02_active_methods; test_missing_or_inactive_method | Chỉ phương thức đang bật; từ chối mã không tồn tại hoặc bị tắt |
-| F03, BR02/04/05 | test_f03_create_pending_full_amount; test_f03_paid_cancelled_pending_rejected; test_f03_wrong_owner_denied | Tạo PENDING với Amount đúng tổng tiền; từ chối sai chủ/đơn không hợp lệ |
-| F03, BR05 | test_f03_concurrent_double_submit; test_db_partial_unique | Hai yêu cầu cùng đơn chỉ một được tạo |
-| F03/F04, BR07 | test_f03_retry_after_failure; test_f04_failure_retry_and_preserve | Dòng FAILED giữ nguyên; retry tạo giao dịch mới |
-| F04, BR06/07 | test_f04_confirm_success; test_f04_customer_cannot_confirm_or_read_others; test_terminal_payment | SUCCESS cùng PAID, chỉ thu ngân mới xác nhận, không xác nhận lại |
-| F04, NFR02 | test_f04_transaction_rolls_back; test_db_processed_at_constraint | Khi cập nhật đơn lỗi, Payment vẫn PENDING; timestamp theo trạng thái |
-| F05, NFR01/03 | test_f05_scope_filters_and_order; test_f05_equal_timestamp_tiebreaker | Lọc đúng chủ/đơn/trạng thái, đúng thứ tự, nếu trùng ngày dùng ID, danh sách rỗng |
-| Web, NFR01/02 | test_login_and_unauthorized; test_role_and_csrf; test_end_to_end | Đăng nhập đúng, quyền/CSRF, từ chối form thiếu phương thức; không tin số tiền và CustomerID từ form, hoàn chỉnh PENDING → SUCCESS/PAID |
+| Bộ kiểm thử trong tests/ | Số ca đạt | Nội dung |
+|---|---:|---|
+| test_domain.py | 12 | Quyền, điều kiện tạo và xác nhận |
+| test_service.py và test_midterm_constraints.py | 29 | Ràng buộc, thử lại, đồng thời, thay đổi tổng đơn |
+| test_http.py | 3 | Xử lý yêu cầu và phạm vi truy cập |
+| test_vnpay.py và test_vnpay_http.py | 21 | Tách chế độ, IPN giả lập ngoại tuyến cho Sandbox, chặn khách tự xác nhận |
+| test_cash_acceptance.py | 6 | Thu tiền mặt, lịch sử, phân quyền và CSRF |
+| test_demo_qr.py | 6 | Nội dung, ảnh QR và quyền truy cập |
+| **Tổng** | **77** | **Đạt** |
 
 ## 3. Kế thừa 13 test giữa kỳ
 
@@ -48,85 +43,25 @@ Chạy `python -m unittest discover -v`. Mỗi integration test tạo file DB t�
 
 Bộ Python không phải lần thực thi PostgreSQL TC01–TC13. Kết quả SQL giữa kỳ đã được ghi trong báo cáo nguồn; phải tái chạy trên PostgreSQL phục vụ cuối kỳ, chưa đánh dấu PASS trước khi thực thi.
 
-## 4. Thực nghiệm trên máy nhóm (nghiệm thu một phần v0.2.2)
 
-| ID | Hành động | Kết quả mong đợi | Kết quả thực tế |
-|---|---|---|---|
-| UAT01 | Đăng nhập an, xem đơn 1/3, mở lịch sử | Hiển thị đúng chủ, số tiền, SUCCESS/FAILED | Chờ chạy |
-| UAT02 | Tạo thanh toán tiền mặt cho đơn 3 | PENDING, 200.000 VND; đơn WAITING_PAYMENT | Chờ chạy |
-| UAT03 | Hai tab cùng tạo yêu cầu cho một đơn | Chỉ một giao dịch PENDING được tạo | Chờ chạy |
-| UAT04 | Thu ngân xác nhận thành công | SUCCESS, ProcessedAt có giá trị, đơn PAID | Chờ chạy |
-| UAT05 | Bình tạo chuyển khoản cho đơn 5; cổng mock trả FAILED hoặc Sandbox gửi IPN lỗi cuối | FAILED, đơn WAITING_PAYMENT | Chờ chạy |
-| UAT06 | Retry đơn 5 rồi nhận IPN thành công | Giao dịch mới SUCCESS, lưu FAILED cũ | Chờ chạy |
-| UAT07 | Cường xem đơn hủy, hoặc An truy cập đơn của Bình | Từ chối thanh toán hoặc trang 404 | Chờ chạy |
-| UAT08 | Tra cứu lọc, màn hình hẹp, tải lại sau thanh toán | Đúng dữ liệu, không tràn bố cục ngoài vùng bảng | Chờ chạy |
-| UAT09 | PostgreSQL TC01–TC13 | Mỗi TC PASS, rollback mẫu | Chờ chạy |
-| UAT10 | An tạo chuyển khoản QR đơn #003, quét QR, chọn thành công, xem chi tiết và lịch sử | QR đúng số tiền/ref; SUCCESS, PAID, giữ FAILED cũ | PASS thủ công ngày 18/12/2026, ảnh giao diện trong báo cáo; quét điện thoại do người thao tác xác nhận, chưa có ảnh điện thoại |
+## 4. Tiêu chí nghiệp vụ và nghiệm thu
 
-## 5. Minh chứng cần thu
-
-Ảnh/video thực hiện trên trình duyệt: đăng nhập hai vai trò, F01–F05, trước khi xác nhận PENDING, kết quả SUCCESS + PAID, thất bại + retry, lịch sử lọc. Chụp Terminal chạy Python tests, Messages pgAdmin TC01–TC13, truy vấn hai bảng Payment/RentalOrder để đối chiếu. Không tạo kết quả giả và không ghi mật khẩu CSDL thật vào minh chứng.
-
-
-## 6. Kiểm thử bổ sung VNPAY
-
-| ID | Kiểm thử | Kết quả mong đợi | Kết quả tự động |
-|---|---|---|---|
-| VN01 | Amount x100, chuẩn hóa, vector HMAC đối chiếu OpenSSL | Đúng đơn vị và chữ ký | PASS |
-| VN02 | Link PAY 2.1.0, VNBANK, VND, TxnRef, GMT+7/15 phút, HTTPS Return URL | URL Sandbox đúng cấu trúc, chữ ký hợp lệ | PASS |
-| VN03 | Thiếu config, URL không HTTPS, query trùng | Từ chối | PASS |
-| VN04 | IPN ký hợp lệ, đúng merchant/ref/amount | SUCCESS + PAID, metadata | PASS |
-| VN05 | Thay giá trị sau ký, sai merchant, sai ref, sai amount | 97/01/04, không đổi DB | PASS |
-| VN06 | Callback lặp và song song | Một lần 00, lần sau 02 | PASS |
-| VN07 | Return URL có chữ ký trước IPN, truy cập sai chủ | Không thay đổi trạng thái, 404 khi sai chủ | PASS |
-| VN08 | FAILED/hủy rồi retry | WAITING_PAYMENT, ref mới và lịch sử cũ | PASS |
-| VN09 | PENDING online + chọn tiền mặt, thu ngân xác nhận online | Từ chối | PASS |
-| VN10 | Trùng GatewayTransactionNo, callback mock gửi cho sandbox | Từ chối | PASS |
-| VN11 | Lỗi cập nhật metadata trong cùng transaction | rollback cả Payment/Order | PASS |
-| VN12 | Trạng thái gateway chưa rõ | PENDING, không retry | PASS |
-| VN13 | Migration giữ dữ liệu, giao dịch chuyển khoản cũ không SUCCESS thủ công | Giữ dữ liệu, chỉ đóng FAILED cũ | PASS |
-| VN14 | HTTP mock thất bại, retry thành công | Giao diện Return và chi tiết đúng trạng thái | PASS |
-| VN15 | HTTP sandbox config giả, link ký, IPN không cookie, Secure/Lax, mock bị tắt | Return đọc, IPN cập nhật 00, replay 02 | PASS |
-
-Các dòng VN là nhóm tiêu chí được bao phủ bởi 20 test bổ sung (không phải số test method). PASS chỉ áp dụng kiểm thử Python offline.
-
-## 7. Nghiệm thu Sandbox thật (chưa thực nghiệm)
-
-| ID | Thao tác | Điều kiện nghiệm thu | Kết quả |
-|---|---|---|---|
-| SB01 | Merchant cấu hình IPN HTTPS; khách mở link VNPAY Sandbox | Tới cổng chính thức, đúng amount và ref | Chờ |
-| SB02 | Thanh toán nội địa bằng dữ liệu VNPAY test | IPN hợp lệ, Payment SUCCESS và Order PAID | Chờ |
-| SB03 | Hủy/thất bại | IPN lỗi cuối => FAILED; chưa xác định => PENDING | Chờ |
-| SB04 | Return trước IPN, refresh; gửi lại callback | Không tự thay đổi; không thành công trùng | Chờ |
-| SB05 | PostgreSQL và đối chiếu PaymentGateway | DB đúng, metadata khớp, chạy lại test gốc | Chờ |
-
-Không dùng kết quả test offline làm minh chứng đã thanh toán với VNPAY thật. Chụp ảnh/videoclip thực tế sau khi chạy trên máy nhóm, che thông tin cấu hình nhạy cảm.
-
-
-## 8. Kiểm thử nghiệm thu HTTP bổ sung (v0.2.1)
-
-File `tests/test_cash_acceptance.py` dùng server HTTP cổng ngẫu nhiên và DB mới riêng cho mỗi test. Đây là kiểm thử tự động mức tích hợp, không phải thao tác trình duyệt thủ công.
-
-| Mã | Ca kiểm thử | Kỳ vọng và kết quả đã xác minh |
+| Chức năng | Điều kiện kiểm tra | Kịch bản |
 |---|---|---|
-| AT01 | test_uat_cash_success_and_refresh | Số tiền 200.000; PENDING; refresh sau xác nhận thấy SUCCESS/PAID; xác nhận trùng bị từ chối — PASS |
-| AT02 | test_uat_cash_failed_retry | FAILED giữ WAITING_PAYMENT; tạo giao dịch khác; lọc lịch sử chỉ thấy FAILED — PASS |
-| AT03 | test_uat_disabled_order_reasons | Đơn đã trả, đã hủy, đang PENDING có lý do cụ thể; POST sai trạng thái → 409 — PASS |
-| AT04 | test_uat_cashier_queue_and_permission | Thu ngân phân nhóm tiền mặt/online/cũ; khách không truy cập hoặc tự xác nhận — PASS |
-| AT05 | test_uat_history_scope_and_empty | Lọc đúng chủ, không lộ dữ liệu, lọc sai → 400, giao dịch khác chủ → 404 — PASS |
-| AT06 | test_uat_cash_csrf_invalid | CSRF sai → 403, trạng thái vẫn PENDING — PASS |
+| F01 và F02 | Đúng chủ đơn, số tiền và phương thức | UAT01, UAT02, UAT07 |
+| F03 | Không tạo hai giao dịch cùng hoạt động | UAT02, UAT03, B01 |
+| F04 | Khách chỉ xem. Thu ngân xác nhận một lần với cả hai phương thức. Thất bại cho phép thử lại | UAT04, B01, UAT05, UAT06 |
+| F05 | Lọc lịch sử theo đơn, giữ cả thất bại và thành công | UAT08a |
+| QR | Đối chiếu số tiền, mã đơn và mã tham chiếu. Quét không làm thay đổi đơn | UAT10 |
 
-**Tổng số test bản trước QR v0.2.1:** 67/67 PASS. Không sửa kết quả thủ công. Mã test và log đầy đủ là minh chứng kỹ thuật. Không chạy PostgreSQL do môi trường này không có PostgreSQL server. Lần kiểm thử phát triển trước QR không có Chromium tương thích. Ngày 18/12/2026, nhóm thực hiện luồng QR thủ công trên máy nhóm (UAT10). Script `scripts/capture_demo.py` là công cụ tùy chọn để thu ảnh thật bằng Playwright/Chromium, chưa nghiệm thu thành công ở môi trường này. Không dùng ảnh cũ như minh chứng phiên bản mới.
+Thu ngân có thể xác nhận giao dịch mô phỏng từ giữa kỳ chưa có QR. Hai yêu cầu xác nhận cạnh tranh chỉ được ghi một lần. Khi tổng tiền đã thay đổi, máy chủ từ chối ghi thành công. Phép thử IPN sử dụng cấu hình giả riêng của Sandbox, không cập nhật giao dịch mock.
 
-## 9. Kiểm thử QR mô phỏng v0.2.2
+## 5. Kiểm tra bổ sung
 
-| Mã | Ca kiểm thử | Kết quả |
-|---|---|---|
-| QR01 | Payload ghi rõ demo, đúng đơn vị nhận, mã đơn, amount, nội dung, ref; không có URL/tài khoản ngân hàng | PASS |
-| QR02 | Hai lần thanh toán có mã tham chiếu khác thì QR khác | PASS |
-| QR03 | SVG khớp ma trận mã và có quiet zone 4 module | PASS |
-| QR04 | Từ chối tạo payload với mode sandbox | PASS |
-| QR05 | Route HTTP chỉ trả SVG cho chủ đơn PENDING mock; từ chối khách khác, thu ngân, chưa đăng nhập và giao dịch kết thúc | PASS |
-| QR06 | Route QR bị vô hiệu ở Sandbox | PASS |
+Dùng [hướng dẫn](UAT_POSTGRES.md) cho UAT08b và UAT09. Có thể chạy scripts/capture_demo.py khi đã cài Playwright và Chromium để thu ảnh giao diện. Kiểm tra riêng [VNPAY Sandbox](VNPAY_SETUP.md) khi có cấu hình thử nghiệm, HTTPS và IPN. Thu ngân không được xác nhận chuyển khoản trong Sandbox.
 
-Tổng: 73/73 PASS. Đã giải mã độc lập QR từ SVG thật của route HTTP, khớp payload (docs/evidence/qr-decode.txt). Không phát sinh tiền thật. QR được giải mã độc lập từ ảnh trình duyệt máy nhóm; người thao tác xác nhận quét được bằng điện thoại (chưa có ảnh điện thoại). Không sử dụng app ngân hàng. UAT10 thành công; các ca thủ công khác và PostgreSQL/Sandbox thực chưa nghiệm thu đầy đủ. Giấy phép encoder kèm app/vendor/.
+## Dữ liệu trình diễn mở rộng
+
+SQLite mặc định dùng data/demo9.sqlite3 riêng. Giữ nguyên năm đơn và ba giao dịch giữa kỳ, thêm #006 của An, #007 của Bình, #008 và #009 của Cường. Từng khách có ba đơn. Đơn #003 có giao dịch thất bại nên được xếp riêng ở mục Cần thử lại. Các đơn #005, #006, #009 chưa tạo giao dịch. Bộ lọc không thay đổi trạng thái nghiệp vụ trong CSDL.
+
+Chạy `python -m app.server --midterm` để đối chiếu năm đơn giữa kỳ. Chạy `python scripts/check_demo_orders.py` để kiểm tra ba phiên khách, bộ lọc và xác nhận tiền mặt của thu ngân. Xem [dữ liệu mẫu](../README.md).

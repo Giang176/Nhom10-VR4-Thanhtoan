@@ -109,8 +109,8 @@ class CashAcceptance(unittest.TestCase):
         cashier,_ = self.login("thungan")
         body = self.http("/cashier",cookie=cashier)[2]
         self.assertIn("Tiền mặt chờ thu ngân",body)
-        self.assertIn("Chuyển khoản trực tuyến",body)
-        self.assertIn("Chuyển khoản mô phỏng cũ",body)
+        self.assertIn("Chuyển khoản chờ thu ngân",body)
+        self.assertIn("TXN-000002",body)
         self.assertIn(payment,body)
         self.assertEqual(403,self.http(payment+"/confirm",{"csrf":t,"result":"SUCCESS"},an)[0])
         self.assertEqual(403,self.http("/cashier",cookie=an)[0])

@@ -68,6 +68,45 @@ class TestService(unittest.TestCase):
             values=list(pool.map(lambda _:create(), range(2)))
         self.assertEqual(sum(v is not None for v in values),1)
         self.assertEqual(len(self.s.history(BINH,5)),1)
+    def test_mock_callback_cannot_finalize_qr(self):
+        from tests.test_vnpay import callback
+        pid=self.s.create(AN,3,2)
+        p=self.s.detail(AN,pid)
+        self.assertEqual(self.s.process_ipn(callback(self.s.gateway,p)),"99")
+        self.assertEqual(self.s.detail(AN,pid)["Status"],"PENDING")
+        with self.assertRaises(BusinessError):
+            self.s.confirm(AN,pid,"SUCCESS")
+        with self.assertRaises(BusinessError):
+            self.s.confirm(CASHIER,pid,"CANCEL")
+        self.assertEqual(self.s.detail(AN,pid)["OrderStatus"],"WAITING_PAYMENT")
+
+    def test_qr_concurrent_cashiers(self):
+        pid=self.s.create(AN,3,2)
+        def confirm(val):
+            try:
+                self.s.confirm(CASHIER,pid,val)
+                return val
+            except BusinessError as exc:
+                self.assertEqual(exc.status,409)
+                return None
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            results=list(pool.map(confirm,["SUCCESS","FAILED"]))
+        payment=self.s.detail(AN,pid)
+        self.assertCountEqual(results,[payment["Status"],None])
+        self.assertEqual(payment["OrderStatus"],"PAID" if payment["Status"]=="SUCCESS" else "WAITING_PAYMENT")
+        self.assertIsNotNone(payment["ProcessedAt"])
+        self.assertIsNone(payment["ResponseCode"])
+
+    def test_qr_amount_changed_no_success(self):
+        pid=self.s.create(AN,3,2)
+        with self.db.connect(write=True) as cx:
+            cx.execute('UPDATE "RentalOrder" SET "TotalAmount"=123456 WHERE "RentalOrderID"=3')
+        with self.assertRaises(BusinessError):
+            self.s.confirm(CASHIER,pid,"SUCCESS")
+        self.assertIsNone(self.s.detail(AN,pid)["ProcessedAt"])
+        self.s.confirm(CASHIER,pid,"FAILED")
+        self.assertEqual(self.s.detail(AN,pid)["OrderStatus"],"WAITING_PAYMENT")
+
     def test_f04_confirm_success(self):
         pid=self.s.create(AN,3,1)
         self.s.confirm(CASHIER,pid,"SUCCESS")

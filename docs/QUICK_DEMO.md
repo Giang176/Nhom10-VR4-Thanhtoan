@@ -1,63 +1,24 @@
-# Kịch bản kiểm tra và báo cáo nhanh – QR mô phỏng
+# Demo xác nhận thanh toán với hai cửa sổ
 
-Bản v0.2.2. Dùng SQLite/dữ liệu mẫu và localhost, không chuyển tiền thật. Không chụp số tài khoản/khóa bí mật.
+Dừng máy chủ cũ. Giải nén vào thư mục riêng, chạy **RUN_DEMO.bat** trên Windows với Python 3.10 trở lên. Mở http://127.0.0.1:8000 ở một cửa sổ thường và một cửa sổ ẩn danh để tách phiên. Mật khẩu mẫu của cả hai là `demo123`. Chỉ dùng dữ liệu giả trên máy cá nhân.
 
-## 1. Chuẩn bị
+## Chuyển khoản QR
 
-Dừng server cũ bằng Ctrl+C, mở thư mục mới chứa app/ trong VS Code.
-Nếu demo đã được chạy nhiều lần, chạy trên một CSDL mẫu mới (không đụng dữ liệu cũ):
+1. Đăng nhập `binh` ở cửa sổ thường. Chọn đơn **#005** trị giá **180.000 đồng**, bấm **Thanh toán → Chuyển khoản → Tạo yêu cầu thanh toán → Hiển thị mã QR**. Để nguyên trang này.
+2. Đăng nhập `thungan` ở cửa sổ ẩn danh. Bấm **Làm mới danh sách** nếu đã mở từ trước. Tại **Chuyển khoản chờ thu ngân**, mở **Chi tiết** của đơn #005. Đối chiếu số tiền, khách và mã tham chiếu. Nếu đơn mẫu #002 vẫn đang chờ, hãy chọn đúng đơn #005.
+3. Chọn **Xác nhận thất bại**. Khách bấm **Làm mới trạng thái**, chọn **Kiểm tra và thanh toán lại** và tạo yêu cầu chuyển khoản mới. Mã tham chiếu lần sau phải khác lần đầu.
+4. Thu ngân quay lại **Danh sách chờ xác nhận**, mở đúng giao dịch mới và chọn **Xác nhận thành công**. Khách bấm **Làm mới trạng thái** để thấy giao dịch thành công và đơn đã thanh toán. Mở **Lịch sử giao dịch** và lọc mã đơn `5` để xem cả hai lần.
 
-```powershell
-$env:VR4_VNPAY_MODE = "mock"
-$env:VR4_SQLITE_PATH = "data/demo_bao_cao.sqlite3"
-python -m app.server
-```
+Nếu chỉ cần trình diễn thành công, thu ngân có thể chọn thành công ngay lần đầu. Chỉ quét QR bằng ứng dụng đọc mã thông thường. Mã không chuyển tiền, không cần điện thoại để xác nhận và không làm thay đổi kết quả.
 
-Nếu file demo_bao_cao.sqlite3 tồn tại thì dùng tên mới. Mở http://127.0.0.1:8000. Mật khẩu demo123 cho các tài khoản mẫu. Không mở public website từ môi trường mock.
+## Tiền mặt
 
-## 2. Tiền mặt (An, #003, 200.000 đ)
+Đăng nhập `an`, chọn đơn #003 trị giá 200.000 đồng, chọn Tiền mặt và tạo yêu cầu. Thu ngân mở nhóm **Tiền mặt chờ thu ngân**, kiểm tra số tiền rồi xác nhận. Khách làm mới giao dịch để xem kết quả.
 
-1. Đăng nhập an → Đơn thuê của tôi → Yamaha Grande #003. Chụp danh sách và chi tiết.
-2. Chọn Tiền mặt → Tạo yêu cầu thanh toán. Phải thấy PENDING, đơn vẫn chờ thanh toán.
-3. Mở cửa sổ ẩn danh, đăng nhập thungan → Tiền mặt chờ thu ngân → giao dịch vừa tạo → Xác nhận thành công.
-4. Quay lại cửa sổ khách hàng, bấm Làm mới trạng thái: SUCCESS (thành công) và đơn PAID (đã thanh toán).
-5. Mở lại #003, không được tạo yêu cầu thứ hai.
-6. Lịch sử của An lọc #003; xem giao dịch cũ FAILED và mới SUCCESS.
+Chỉ trình diễn với cơ sở dữ liệu mẫu. Giao dịch đã kết thúc không được xác nhận lần nữa. Nếu đã dùng các đơn mẫu, hãy dùng một bản giải nén riêng với dữ liệu mới và giữ nguyên thư mục cũ.
 
-## 3. Chuyển khoản (Bình, #005, 180.000 đ)
+## Dữ liệu trình diễn mở rộng
 
-Bản mới hiển thị QR mô phỏng; chỉ đọc bằng camera/ứng dụng quét QR thông thường, không có tài khoản nhận thật.
+SQLite mặc định dùng data/demo9.sqlite3 riêng. Giữ nguyên năm đơn và ba giao dịch giữa kỳ, thêm #006 của An, #007 của Bình, #008 và #009 của Cường. Từng khách có ba đơn. Đơn #003 có giao dịch thất bại nên được xếp riêng ở mục Cần thử lại. Các đơn #005, #006, #009 chưa tạo giao dịch. Bộ lọc không thay đổi trạng thái nghiệp vụ trong CSDL.
 
-1. Đăng nhập binh trong cửa sổ khách hàng → #005 Yamaha Janus, chọn Chuyển khoản, tạo yêu cầu.
-2. Hiển thị mã QR → kiểm tra người nhận demo, 180.000đ, nội dung và ref. Quét bằng camera nếu có, chụp ảnh. Chọn Mô phỏng thất bại. Sau khi trở về, trạng thái FAILED, đơn chưa PAID.
-3. Quay lại #005, chọn Chuyển khoản, tạo giao dịch mới → Hiển thị mã QR → Mô phỏng thanh toán thành công.
-4. Truy cập lịch sử, lọc #005; phải thấy cả FAILED và SUCCESS. Không thực hiện giao dịch ngân hàng thật.
-5. #002 là dữ liệu PENDING mô phỏng kế thừa từ giữa kỳ; nếu cần, thu ngân có thể kết thúc FAILED theo yêu cầu, không thể đánh dấu SUCCESS thủ công.
-
-## 4. Ngoại lệ, phân quyền
-
-- An không được xem đơn #005 của Bình hoặc giao dịch #002 (404).
-- Cường có #004 đã hủy, không được thanh toán.
-- Khách không thể vào /cashier; không thể tự xác nhận tiền.
-- Nếu có PENDING, không thể chọn phương thức khác để tạo thêm giao dịch.
-- Kiểm tra giao diện trên màn hình nhỏ và lọc lịch sử không có dữ liệu.
-
-## 5. Test và minh chứng
-
-Dừng server rồi dùng terminal thứ hai:
-
-```powershell
-python -m unittest discover -v
-```
-
-Kết quả bản này: 73 test PASS đã thực thi offline; chạy lại và chụp kết quả của chính máy nhóm. File docs/test-results.txt là log nguyên bản phát triển.
-
-Tùy chọn thu ảnh tự động: cài playwright, cài Chromium bằng `python -m playwright install chromium`, chạy `python scripts/capture_demo.py`. Script dùng CSDL tạm riêng và không cần mở server trước; đầu ra docs/evidence. Chỉ sử dụng minh chứng nếu thực thi thành công; chưa chạy được ở môi trường phát triển vì thiếu binary Chromium.
-
-## 6. Câu hỏi cô có thể hỏi
-
-- Thanh toán thành công nghĩa là gì? Payment SUCCESS, Order PAID trong cùng transaction, không phải khi bấm tạo yêu cầu.
-- Tại sao ngăn thanh toán trùng? Khóa đơn và unique index chỉ cho tối đa một PENDING/SUCCESS.
-- Khi thất bại thì sao? Payment FAILED, đơn vẫn WAITING_PAYMENT, thử lại tạo dòng mới và giữ lịch sử cũ.
-- Ai xác nhận? Thu ngân xác nhận tiền mặt; chuyển khoản bản này qua callback có chữ ký mock; QR chỉ hiển thị thông tin. Return URL chỉ đọc, không ghi kết quả.
-- Unit Test kiểm tra gì? Quy tắc thuần, độc lập DB. Integration test kiểm tra DB và service; HTTP test kiểm tra phân quyền, CSRF và luồng yêu cầu. PostgreSQL test giữ script riêng, chưa thực thi ở v0.2.2.
+Chạy `python -m app.server --midterm` để đối chiếu năm đơn giữa kỳ. Chạy `python scripts/check_demo_orders.py` để kiểm tra ba phiên khách, bộ lọc và xác nhận tiền mặt của thu ngân. Xem [dữ liệu mẫu](../README.md).

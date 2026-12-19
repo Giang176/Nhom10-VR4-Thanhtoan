@@ -1,57 +1,38 @@
-# Release Notes – Nhóm 10
+# Ghi chú phát hành – Thanh toán thuê xe
 
-**v0.2.2 – 18/12/2026 – QR mô phỏng cục bộ**
-Project 2: Vehicle Rental – Module 4: Thanh toán; GV Vũ Thị Trà.
+Trong môi trường trình diễn, cả hai phương thức đều do thu ngân xác nhận. Quy trình này áp dụng US04, AC02 và AC04 của báo cáo giữa kỳ.
 
 ## 1. Thành viên và phân công
 
 | Họ tên | MSSV | Nhiệm vụ theo phân công | % đóng góp thực tế |
 |---|---|---|---|
-| Ngô Hương Giang | 3120224040 | Nhóm trưởng; kiến trúc, CSDL, tích hợp, GitHub | Chờ chốt |
-| Nguyễn Sơn Chu | 3120224020 | Nghiệp vụ thanh toán và xác nhận tiền mặt | Chờ chốt |
-| Lê Văn Mạnh | 3120224094 | Giao diện và tra cứu lịch sử | Chờ chốt |
-| Nguyễn Thanh Trúc | 3120224160 | Tài liệu thiết kế và kiểm thử | Chờ chốt |
-| Xayyatiew Phoutsana | 3120224184 | Khảo sát QR, hỗ trợ tích hợp và cập nhật kho | Chờ chốt |
+| Ngô Hương Giang | 3120224040 | Nhóm trưởng; kiến trúc, CSDL, tích hợp, GitHub | 22% |
+| Nguyễn Sơn Chu | 3120224020 | Nghiệp vụ thanh toán và xác nhận của thu ngân | 20% |
+| Lê Văn Mạnh | 3120224094 | Giao diện và tra cứu lịch sử | 19% |
+| Nguyễn Thanh Trúc | 3120224160 | Tài liệu thiết kế và kiểm thử | 19% |
+| Xayyatiew Phoutsana | 3120224184 | Khảo sát QR, hỗ trợ tích hợp và cập nhật kho | 20% |
+| **Tổng cộng** | | | **100%** |
 
-Phân công trên cần đối chiếu phần việc thực tế; nhóm chốt tỷ lệ tổng 100% trước nộp. Không suy ra đóng góp chỉ từ commit.
+Tỷ lệ đóng góp do nhóm chốt; không suy ra chỉ từ số commit.
 
-## 2. Thay đổi phiên bản
 
-- Giữ nguyên tiền mặt, thu ngân, lịch sử, phân quyền và schema của v0.2.1.
-- Thêm QR demo động chứa đơn vị nhận mẫu, mã đơn, amount, nội dung và TxnRef. Không chứa tài khoản ngân hàng thật, không có khả năng chuyển tiền.
-- Màn hình QR mô phỏng cho kết quả SUCCESS, FAILED hoặc hủy, xử lý callback ký thử nghiệm.
-- Tích hợp SVG cùng origin và kiểm tra quyền, trạng thái, mode mock, CSRF; không xác nhận chỉ vì quét QR.
-- Thêm 6 test QR, tổng 73/73 PASS. Giải mã độc lập thành công QR do endpoint HTTP trả về.
+## 2. Thay đổi
 
-## 3. Hướng dẫn chạy (Windows, Python 3.10+)
+- Khách tạo yêu cầu, xem QR và làm mới trạng thái. Máy chủ chặn cả biểu mẫu chọn kết quả từ bản cũ.
+- Thu ngân xem hàng chờ theo phương thức, kiểm tra số tiền và nội dung rồi ghi nhận thành công hoặc thất bại. Áp dụng cả cho giao dịch mẫu #002 chưa có QR.
+- Khi một yêu cầu đã được xử lý, xác nhận tiếp theo trả 409. Nếu tiền giao dịch khác tổng đơn, không cho ghi nhận thành công.
+- Tách VNPAY Sandbox khỏi dữ liệu mô phỏng. Chuyển khoản Sandbox vẫn cần IPN hợp lệ. Giữ lược đồ hiện có, không cần xóa dữ liệu để nâng cấp.
 
-Mở thư mục chứa app/ và README.md trong VS Code; Terminal PowerShell:
+## 3. Chạy và kiểm tra
 
-```powershell
-$env:VR4_VNPAY_MODE = "mock"
-python -m app.server
-```
-Mở http://127.0.0.1:8000. Tài khoản mẫu an, binh, cuong, thungan; mật khẩu demo123. Dữ liệu SQLite tự tạo. Không cần pip hoặc hosting. Chạy test bằng terminal riêng: `python -m unittest discover -v`.
+Giải nén vào thư mục riêng và chạy RUN_DEMO.bat. Xem [cách chạy hai vai](docs/QUICK_DEMO.md). Có 77 ca Python đạt và 10 kịch bản HTTP/SQLite đạt. [Nhật ký nghiệm thu](docs/evidence/UAT.md) ghi rõ hai mục chưa chạy là bố cục màn hình hẹp và kiểm thử PostgreSQL. Chưa thực hiện giao dịch qua VNPAY Sandbox.
 
-- an → đơn #003 → tiền mặt → thu ngân xác nhận.
-- binh → đơn #005 → chuyển khoản → Hiển thị mã QR → xem thông tin → chọn kết quả mô phỏng. Retry sau FAILED; xem lịch sử.
-- Xem README.md, docs/QUICK_DEMO.md và docs/QR_DEMO.md.
+## 4. Mã nguồn
 
-## 4. Kết quả và giới hạn
+[Kho của nhóm](https://github.com/Giang176/Nhom10-VR4-Thanhtoan) sử dụng nhánh main. Nhật ký đã cung cấp đến commit 914c6d2. Gói điều chỉnh quyền xác nhận cần được đồng bộ riêng.
 
-- **Kiểm thử tự động:** 73/73 Python test PASS qua SQLite/HTTP/mock; máy nhóm chạy ngày 18/12/2026, Terminal hiển thị `Ran 73 tests in 8.462s`, `OK`.
-- **Nghiệm thu QR thủ công:** giao dịch #004, đơn thuê #003 Yamaha Grande, 200.000đ, mã tham chiếu trùng giữa màn hình QR và chi tiết; IPN mô phỏng 00, Payment SUCCESS, Order PAID, lịch sử lưu lần FAILED cũ. QR được giải mã độc lập bằng libzbar; người thao tác xác nhận quét được bằng điện thoại (chưa có ảnh quét trên điện thoại).
-- **Giới hạn:** QR demo không phải VietQR; không phát sinh tiền thật. Chưa thực thi PostgreSQL TC01–TC13 cuối kỳ hoặc VNPAY Sandbox chính thức. Cần kiểm tra thủ công tiền mặt và các ca thất bại/hủy QR ở v0.2.2 nếu cần.
+## Dữ liệu trình diễn mở rộng
 
-## 5. Phát hành trên GitHub
+SQLite mặc định dùng data/demo9.sqlite3 riêng. Giữ nguyên năm đơn và ba giao dịch giữa kỳ, thêm #006 của An, #007 của Bình, #008 và #009 của Cường. Từng khách có ba đơn. Đơn #003 có giao dịch thất bại nên được xếp riêng ở mục Cần thử lại. Các đơn #005, #006, #009 chưa tạo giao dịch. Bộ lọc không thay đổi trạng thái nghiệp vụ trong CSDL.
 
-Kho nhóm: https://github.com/Giang176/Nhom10-VR4-Thanhtoan
-
-Ngày 18/12/2026, đã push v0.2.2 lên nhánh `main`, giữ lịch sử trước đó (`6a32d30`).
-
-| Commit | Nội dung |
-|---|---|
-| `f3daabf` | Tích hợp thanh toán QR mô phỏng |
-| `c1954b2` | Cập nhật tài liệu và kiểm thử QR mô phỏng |
-
-Ảnh kiểm thử và thao tác push đã được đưa vào báo cáo cuối kỳ. Tỷ lệ đóng góp và việc nộp biểu mẫu còn chờ nhóm xác nhận.
+Chạy `python -m app.server --midterm` để đối chiếu năm đơn giữa kỳ. Chạy `python scripts/check_demo_orders.py` để kiểm tra ba phiên khách, bộ lọc và xác nhận tiền mặt của thu ngân. Xem [dữ liệu mẫu](README.md).
