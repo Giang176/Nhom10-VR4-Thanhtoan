@@ -100,7 +100,7 @@ $env:VR4_VNPAY_MODE = "mock"
 .\.venv\Scripts\python.exe -m app.server
 ```
 
-Không commit mật khẩu DB; tách database demo với database chạy Sandbox. Khi sử dụng sandbox và venv, nhập biến môi trường theo docs/VNPAY_SETUP.md, chạy python của venv. Xóa biến VR4_DATABASE_URL để quay về SQLite. Môi trường phát triển hiện không có server PostgreSQL, nên cần tái kiểm chứng trên máy nhóm.
+Không commit mật khẩu DB; tách database demo với database chạy Sandbox. Khi sử dụng sandbox và venv, nhập biến môi trường theo docs/VNPAY_SETUP.md, chạy python của venv. Xóa biến VR4_DATABASE_URL để quay về SQLite. Bộ kiểm thử SQL TC01–TC13 đã được tái kiểm chứng trên PostgreSQL 18 bằng pgAdmin, đạt 13/13 ca. Xem [minh chứng nghiệm thu](docs/evidence/uat_manual/README.md). Nghiệm thu này xác nhận lớp SQL; luồng web kết nối trực tiếp PostgreSQL chưa được nghiệm thu end-to-end.
 
 ## 5. Kiểm thử tự động
 

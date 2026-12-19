@@ -29,7 +29,7 @@ Giải nén vào thư mục riêng và chạy RUN_DEMO.bat. Xem [cách chạy ha
 
 ## 4. Mã nguồn
 
-[Kho của nhóm](https://github.com/Giang176/Nhom10-VR4-Thanhtoan) sử dụng nhánh main. Nhật ký đã cung cấp đến commit 914c6d2. Gói điều chỉnh quyền xác nhận cần được đồng bộ riêng.
+[Kho của nhóm](https://github.com/Giang176/Nhom10-VR4-Thanhtoan) sử dụng nhánh main. Mã nguồn, tài liệu và minh chứng nghiệm thu cuối kỳ đã được đồng bộ trên nhánh main. Mốc hoàn tất nghiệm thu: commit `0b828b5`.
 
 ## Dữ liệu trình diễn mở rộng
 
