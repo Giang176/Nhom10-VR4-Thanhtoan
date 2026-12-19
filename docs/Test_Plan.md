@@ -9,7 +9,7 @@ python -m unittest discover -v
 python scripts/acceptance_http.py --output data/uat-check
 ```
 
-[Nhật ký Python](test-results.txt) có 77 ca đạt. [Biên bản HTTP](evidence/UAT.md) ghi 10 kịch bản đạt và 2 mục chưa chạy. Không cộng hai bộ vì có tình huống trùng nhau. Trên Linux đã cài Pillow và libzbar, có thể chạy `python scripts/verify_qr_libzbar.py --input data/uat-check` để giải mã độc lập.
+[Nhật ký Python](test-results.txt) có 77 ca đạt. [Biên bản nghiệm thu](evidence/UAT.md) ghi đủ 12/12 kịch bản đạt, gồm 10 HTTP/SQLite, UAT08b kiểm tra thủ công và UAT09 PostgreSQL (13/13 ca SQL). Không cộng hai bộ vì có tình huống trùng nhau. Trên Linux đã cài Pillow và libzbar, có thể chạy `python scripts/verify_qr_libzbar.py --input data/uat-check` để giải mã độc lập.
 
 ## 2. Phạm vi kiểm thử
 

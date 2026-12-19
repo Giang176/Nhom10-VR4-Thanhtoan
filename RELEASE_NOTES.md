@@ -25,7 +25,7 @@ Tỷ lệ đóng góp do nhóm chốt; không suy ra chỉ từ số commit.
 
 ## 3. Chạy và kiểm tra
 
-Giải nén vào thư mục riêng và chạy RUN_DEMO.bat. Xem [cách chạy hai vai](docs/QUICK_DEMO.md). Có 77 ca Python đạt và 10 kịch bản HTTP/SQLite đạt. [Nhật ký nghiệm thu](docs/evidence/UAT.md) ghi rõ hai mục chưa chạy là bố cục màn hình hẹp và kiểm thử PostgreSQL. Chưa thực hiện giao dịch qua VNPAY Sandbox.
+Giải nén vào thư mục riêng và chạy RUN_DEMO.bat. Xem [cách chạy hai vai](docs/QUICK_DEMO.md). Có 77 ca Python đạt và 10 kịch bản HTTP/SQLite đạt. [Nhật ký nghiệm thu](docs/evidence/UAT.md) xác nhận thêm UAT08b và UAT09 đã đạt trên máy thành viên; tổng 12/12 kịch bản, trong đó PostgreSQL đạt 13/13 ca SQL. Chưa thực hiện giao dịch qua VNPAY Sandbox.
 
 ## 4. Mã nguồn
 

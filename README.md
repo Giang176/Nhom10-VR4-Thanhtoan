@@ -112,6 +112,6 @@ Hoặc bấm RUN_TESTS.bat. Cả **77/77** ca Python đều đạt. Chạy `pyth
 
 ## 6. Trước khi nộp
 
-- Kiểm tra bố cục trên điện thoại và chạy lại TC01–TC13 trên PostgreSQL theo [hướng dẫn](docs/UAT_POSTGRES.md). Kết nối Sandbox thực tế chưa được nghiệm thu.
+- Đã hoàn thành 12/12 kịch bản nghiệm thu: 10 HTTP/SQLite, UAT08b giao diện màn hình hẹp và UAT09 PostgreSQL (13/13 ca SQL). Xem [minh chứng](docs/evidence/uat_manual/README.md). Kết nối Sandbox thực tế chưa được nghiệm thu.
 - Đối chiếu [phân công](RELEASE_NOTES.md) và [cập nhật kho trên nhánh main](docs/GITHUB_UPDATE.md). Giữ khóa, mật khẩu và dữ liệu cục bộ ngoài Git.
 - Nhóm trưởng kiểm tra quyền xem kho, nộp [biểu mẫu](https://forms.gle/8jHnU12tYgBpRQuFA) trước giờ báo cáo ít nhất 24 giờ.

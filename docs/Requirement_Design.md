@@ -203,7 +203,7 @@ Tài liệu tham chiếu chính thức: https://sandbox.vnpayment.vn/apis/docs/t
 | NFR05 | Xác thực kết quả cổng | HMAC, sai merchant, sai ref, sai amount, replay, Return URL read-only |
 | NFR06 | Tách môi trường, bảo mật demo | Không commit secret, mock không hoạt động khi sandbox, public HTTPS và secure cookie |
 
-Cả 77 ca kiểm thử Python đều đạt. Bộ nghiệm thu HTTP/SQLite có 10 kịch bản đạt, 2 mục chưa chạy gồm bố cục màn hình hẹp và PostgreSQL. Chưa thực hiện giao dịch qua Sandbox. Xem [bảng nghiệm thu](evidence/UAT.md).
+Cả 77 ca kiểm thử Python đều đạt. Bộ nghiệm thu có 12/12 kịch bản đạt: 10 HTTP/SQLite và 2 mục kiểm tra thủ công bổ sung gồm bố cục màn hình hẹp và PostgreSQL (13/13 ca SQL). Chưa thực hiện giao dịch qua Sandbox. Xem [bảng nghiệm thu](evidence/UAT.md).
 
 
 ## 9. QR mô phỏng và sơ đồ bổ sung

@@ -1,4 +1,4 @@
-# Nghiệm thu qua HTTP và SQLite
+# Kết quả nghiệm thu cuối kỳ
 
 Máy chủ chạy trên localhost với cơ sở dữ liệu tạm riêng. Mỗi phiên khách và thu ngân có cookie riêng. Các mã giao dịch và mã tham chiếu được sinh lại trong mỗi lần chạy.
 
@@ -13,10 +13,12 @@ Máy chủ chạy trên localhost với cơ sở dữ liệu tạm riêng. Mỗi
 | UAT06 | Thử lại và thành công | Thu ngân xác nhận SUCCESS, đơn #005 PAID. Mã tham chiếu mới, giữ lần FAILED, không ghi IPN giả. | PASS |
 | UAT07 | Phân quyền và đơn không hợp lệ | Sai chủ 404. đơn CANCELLED hoặc PAID không được trả tiền (409). khách vào thu ngân 403. | PASS |
 | UAT08a | Lọc lịch sử, tải lại | Đơn #005 có 2 giao dịch: 1 FAILED, 1 SUCCESS. bộ lọc đúng. reload vẫn PAID, khác chủ không thấy dữ liệu. | PASS |
-| UAT08b | Màn hình hẹp | Kiểm tra giao diện 390×844 cần chạy riêng với trình duyệt. | CHƯA CHẠY |
-| UAT09 | PostgreSQL TC01–TC13 | Bộ HTTP/SQLite không chạy các ca SQL PostgreSQL. | CHƯA CHẠY |
+| UAT08b | Màn hình hẹp | Thành viên kiểm tra trên Chrome, xác nhận giao diện hoạt động; ảnh đơn, QR và lịch sử cho thấy bố cục thích ứng, bảng cuộn ngang riêng. | PASS |
+| UAT09 | PostgreSQL TC01–TC13 | pgAdmin/PostgreSQL 18: 13/13 PASS, ROLLBACK; còn 3 khách hàng, 5 đơn, 2 phương thức, 3 giao dịch; đơn #003 WAITING_PAYMENT. | PASS |
 | UAT10 | QR mô phỏng, đối chiếu dữ liệu | SVG HTTP hợp lệ, vùng trắng 4 module, matrix khớp. payload đúng 180.000 VND, đơn #005, ref riêng. SUCCESS/PAID. Chưa quét lại bằng điện thoại trong phiên này. | PASS |
 
 Đơn #005 có hai bản ghi thanh toán. Giao dịch #005 thất bại và giao dịch #006 thành công. OrderStatus trong phần database_rows của [kết quả](uat_http/results.json) là trạng thái đơn sau cùng. Ở thời điểm kết thúc UAT05, đơn vẫn chờ thanh toán.
 
 [Đọc kết quả giải mã độc lập](uat_http/qr_decode.txt) · [Nhật ký HTTP](uat-http.txt). Mã QR chỉ dùng đối chiếu nội dung demo. Chưa nghiệm thu kết nối ngân hàng hoặc VNPAY Sandbox thực tế.
+
+**Tổng: 12/12 kịch bản đạt.** 10 ca HTTP/SQLite và 2 ca bổ sung trên máy thành viên; không cộng 77 ca Python hoặc 13 ca SQL vào tổng này. [Minh chứng thực tế UAT08b và UAT09](uat_manual/README.md). Nhật ký HTTP gốc chỉ phản ánh phiên chạy tự động, vì vậy giữ nguyên hai dòng CHƯA CHẠY trong nhật ký đó.

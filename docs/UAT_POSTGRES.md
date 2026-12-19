@@ -1,6 +1,6 @@
 # Tái kiểm thử PostgreSQL cuối kỳ (UAT09)
 
-Chưa thực thi trong môi trường nghiệm thu vì không có PostgreSQL/psql. Không giả lập kết quả PASS.
+Đã thực thi bằng pgAdmin trên PostgreSQL 18, database mới `vr4_uat_cashier`: TC01–TC13 đều PASS, ROLLBACK và số lượng/trạng thái dữ liệu mẫu đúng. Xem [minh chứng thực tế](evidence/uat_manual/README.md). Các bước dưới đây dùng để tái lập kết quả.
 
 1. Mở pgAdmin 4 trên máy đã cài PostgreSQL. Kết nối server local; tạo database **mới, trống**, tên đề xuất `vr4_uat_cashier`. Không dùng database cũ hoặc dữ liệu thật.
 2. Mở Query Tool của database mới, lần lượt mở nội dung và chạy các file sau. Kiểm tra Messages không có ERROR sau từng file:
